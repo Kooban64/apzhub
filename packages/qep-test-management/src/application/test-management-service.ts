@@ -136,6 +136,7 @@ export type TestManagementService = {
     readonly applicationId: string;
     readonly memberSpecificationIds: readonly string[];
     readonly strategy?: StrategyGroup;
+    readonly strategyGroups: readonly StrategyGroup[];
   }>;
   freezeExecutionStart(input: {
     readonly tenantId: string;
@@ -179,6 +180,10 @@ export type TestManagementService = {
     tenantId: string,
     executionId: string,
   ): ReturnType<TestManagementRepository["getStrategySnapshot"]>;
+  listStrategySnapshots(
+    tenantId: string,
+    executionId: string,
+  ): ReturnType<TestManagementRepository["listStrategySnapshots"]>;
   recordRelation(input: {
     readonly tenantId: string;
     readonly executionId: string;
@@ -802,6 +807,9 @@ export function createTestManagementService(
     getStrategySnapshot(tenantId, executionId) {
       return repository.getStrategySnapshot(tenantId, executionId);
     },
+    listStrategySnapshots(tenantId, executionId) {
+      return repository.listStrategySnapshots(tenantId, executionId);
+    },
     async listPresentedExecutions(filter) {
       return repository.listPresentedExecutions(filter);
     },
@@ -833,7 +841,8 @@ export function createTestManagementService(
           assertNoRawSecrets(step.expectedResult, "step.expected");
         }
       }
-      const strategy = (await repository.listStrategy(input.tenantId, plan.id))[0];
+      const strategyGroups = await repository.listStrategy(input.tenantId, plan.id);
+      const strategy = strategyGroups[0];
       if (strategy?.environmentId) {
         const environment = await repository.getEnvironment(
           input.tenantId,
@@ -859,6 +868,7 @@ export function createTestManagementService(
       return {
         applicationId: plan.applicationId,
         memberSpecificationIds: members,
+        strategyGroups,
         ...(strategy ? { strategy } : {}),
       };
     },
@@ -881,25 +891,27 @@ export function createTestManagementService(
         });
       }
       if (input.planId) {
-        const existing = await repository.getStrategySnapshot(
+        const plan = await repository.getPlan(input.tenantId, input.planId);
+        const groups = await repository.listStrategy(input.tenantId, input.planId);
+        const existing = await repository.listStrategySnapshots(
           input.tenantId,
           input.executionId,
         );
-        if (!existing) {
-          const plan = await repository.getPlan(input.tenantId, input.planId);
-          const strategy = (
-            await repository.listStrategy(input.tenantId, input.planId)
-          )[0];
+        const existingGroupIds = new Set(
+          existing.map((row) => row.strategyGroupId).filter(Boolean),
+        );
+        for (const strategy of groups) {
+          if (existingGroupIds.has(strategy.id)) continue;
           let environmentName: string | undefined;
           let targetName: string | undefined;
-          if (strategy?.environmentId) {
+          if (strategy.environmentId) {
             const environment = await repository.getEnvironment(
               input.tenantId,
               strategy.environmentId,
             );
             environmentName = environment?.name;
           }
-          if (strategy?.infrastructureTargetId) {
+          if (strategy.infrastructureTargetId) {
             const target = await repository.getExecutionTarget(
               input.tenantId,
               strategy.infrastructureTargetId,
@@ -911,33 +923,31 @@ export function createTestManagementService(
             tenantId: input.tenantId,
             executionId: input.executionId,
             executionKind: input.executionKind,
-            ...(input.planId ? { planId: input.planId } : {}),
-            ...(strategy?.id ? { strategyGroupId: strategy.id } : {}),
-            ...(strategy?.verificationCapability
-              ? { verificationCapability: strategy.verificationCapability }
-              : {}),
-            ...(strategy?.executionSurface
+            planId: input.planId,
+            strategyGroupId: strategy.id,
+            verificationCapability: strategy.verificationCapability,
+            ...(strategy.executionSurface
               ? { executionSurface: strategy.executionSurface }
               : {}),
-            ...(strategy?.environmentId
+            ...(strategy.environmentId
               ? { environmentId: strategy.environmentId }
               : {}),
             ...(environmentName ? { environmentName } : {}),
-            ...(strategy?.infrastructureTargetType
+            ...(strategy.infrastructureTargetType
               ? { infrastructureTargetType: strategy.infrastructureTargetType }
               : {}),
-            ...(strategy?.infrastructureTargetId
+            ...(strategy.infrastructureTargetId
               ? { infrastructureTargetId: strategy.infrastructureTargetId }
               : {}),
             ...(targetName ? { infrastructureTargetName: targetName } : {}),
-            ...(strategy?.automationMappingId
+            ...(strategy.automationMappingId
               ? { automationMappingId: strategy.automationMappingId }
               : {}),
-            ...(strategy?.testDataRef ? { testDataRef: strategy.testDataRef } : {}),
+            ...(strategy.testDataRef ? { testDataRef: strategy.testDataRef } : {}),
             createdAt: nowIso(),
           });
-          void plan;
         }
+        void plan;
       }
     },
     async recordRelation(input: {

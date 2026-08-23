@@ -77,7 +77,7 @@ export function AnalyticsWorkspaceRouter({
           title={ANALYTICS_PRODUCT_NAME}
           breadcrumbs={[ANALYTICS_PRODUCT_NAME]}
         >
-          <LoadingState label="Checking product access…" />
+          <LoadingState />
         </PageShell>
       }
     >

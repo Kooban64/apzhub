@@ -12,8 +12,8 @@
 
 ## Steps
 
-1. Install Typst (`https://typst.app`) or place binary at `tooling/bin/typst`.
-2. Or set `APZHUB_TYPST_BIN=/absolute/path/to/typst`.
+1. Install Typst (`https://typst.app`) or place the binary at `~/apztools/shared/pdf/typst` (canonical shared PDF engine).
+2. Or set `APZHUB_TYPST_BIN=/absolute/path/to/typst`. Repo-local fallback: `tooling/bin/typst`.
 3. Restart web.
 4. Re-export PDF from Quality Journey / report pack API.
 5. Confirm durable files under `apps/web/.data/qep-report-packs/{packId}/` (`security-bill-of-health.pdf` + `pdf-manifest.json`).

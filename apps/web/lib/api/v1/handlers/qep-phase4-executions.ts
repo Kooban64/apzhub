@@ -12,7 +12,13 @@ import { jsonCollectionResponse, jsonDataResponse } from "../response";
 import { getApplicationService } from "@/lib/qep/application-runtime";
 import { getDefectRuntime } from "@/lib/qep/defect-runtime";
 import { getQepAutomationRuntime } from "@/lib/qep/automation-runtime";
+import {
+  getQualityExecutionOrchestrator,
+  newQualityExecutionCorrelationId,
+} from "@/lib/qep/quality-execution-runtime";
 import { getTestManagementService } from "@/lib/qep/test-management-runtime";
+import { resolveEffectiveProductKeys } from "@/lib/commercial/product-access";
+import { tenantHasProductSubscriptions } from "@/lib/commercial/resolve-entitlements";
 import {
   requireQepPermission,
   sessionHasQepPermission,
@@ -260,16 +266,29 @@ export async function handleStartPlanExecution(
     });
   }
   const tenantId = sessionTenantId(context);
+  let idempotencyKey = context.tracing.requestId;
+  try {
+    const body = (await request.json()) as { idempotencyKey?: string };
+    if (typeof body.idempotencyKey === "string" && body.idempotencyKey.trim()) {
+      idempotencyKey = body.idempotencyKey.trim();
+    }
+  } catch {
+    /* Plan start remains body-optional. */
+  }
   try {
     const scope = await getTestManagementService().resolvePlanExecutionScope({
       tenantId,
       planId,
     });
     await requireApplication(tenantId, scope.applicationId);
-    const capability = scope.strategy?.verificationCapability;
-    const mode =
-      capability && capability !== "manual_verification" ? "automated" : "manual";
+    const automated = scope.strategyGroups.some(
+      (group) => group.verificationCapability !== "manual_verification",
+    );
+    const mode = automated ? "automated" : "manual";
     const created = [];
+    const environmentId = scope.strategyGroups.find(
+      (group) => group.environmentId,
+    )?.environmentId;
     for (const specificationId of scope.memberSpecificationIds) {
       created.push(
         await instantiateTestExecution({
@@ -278,14 +297,60 @@ export async function handleStartPlanExecution(
           planId,
           specificationId,
           mode,
-          ...(scope.strategy?.environmentId
-            ? { environmentId: scope.strategy.environmentId }
-            : {}),
+          ...(environmentId ? { environmentId } : {}),
         }),
       );
     }
+    let toolchain = null;
+    if (automated && created[0]) {
+      const applications = getApplicationService();
+      const [environments, targets, repositories] = await Promise.all([
+        applications.listEnvironments(tenantId, scope.applicationId),
+        applications.listExecutionTargets(tenantId, scope.applicationId),
+        applications.listRepositories(tenantId, scope.applicationId),
+      ]);
+      const hasSubs = tenantHasProductSubscriptions(tenantId);
+      const productKeys = resolveEffectiveProductKeys({
+        organisationId: tenantId,
+        userId: actorId(context),
+      });
+      const correlationId = newQualityExecutionCorrelationId();
+      toolchain = await getQualityExecutionOrchestrator().startPlan({
+        tenantId,
+        applicationId: scope.applicationId,
+        planId,
+        actorId: actorId(context),
+        permissions: context.serviceContext.permissions ?? [],
+        pentestEntitled: hasSubs ? productKeys.includes("pentest") : true,
+        testExecutionId: created[0].id,
+        correlationId,
+        idempotencyKey: `${idempotencyKey}:${planId}`,
+        strategyGroups: scope.strategyGroups,
+        environments: environments.map((item) => ({
+          id: item.id,
+          applicationId: item.applicationId,
+          name: item.name,
+          ...(item.baseUrl ? { baseUrl: item.baseUrl } : {}),
+          status: item.status,
+        })),
+        targets: targets.map((item) => ({
+          id: item.id,
+          applicationId: item.applicationId,
+          targetType: item.targetType,
+          name: item.name,
+          config: item.config ?? {},
+        })),
+        ...(repositories[0]?.scmRepositoryId
+          ? { repositoryId: repositories[0].scmRepositoryId }
+          : {}),
+      });
+    }
     return jsonDataResponse(
-      { executions: created, count: created.length },
+      {
+        executions: created,
+        count: created.length,
+        toolchain,
+      },
       context.tracing,
       {
         status: 201,

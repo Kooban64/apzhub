@@ -74,6 +74,15 @@ describe("composeQepContextSidebar", () => {
     );
   });
 
+  it("shows Master IA reader destinations when Product Access is granted without QEP reader keys in the session list", () => {
+    const items = composeQepContextSidebar("/workspace/qep", {
+      entitled: true,
+      permissions: ["projects.view", "qep.operator.manage"],
+    });
+    expect(items.map((i) => i.id)).toContain("qep-overview");
+    expect(items.map((i) => i.id)).toContain("qep-applications");
+  });
+
   it("hides inaccessible QEP sections instead of greying them", () => {
     const items = composeQepContextSidebar("/workspace/qep", {
       entitled: true,

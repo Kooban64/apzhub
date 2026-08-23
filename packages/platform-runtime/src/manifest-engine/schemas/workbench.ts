@@ -22,7 +22,7 @@ export const navigationLevelSchema = z.enum(NAVIGATION_LEVELS);
 export const workbenchNavigationSchema = z
   .object({
     id: capabilityIdSchema.optional(),
-    level: navigationLevelSchema,
+    level: z.union([navigationLevelSchema, z.literal("activity")]),
     workspace: z.string().min(1),
     label: z.string().min(1).optional(),
     icon: z.string().optional(),

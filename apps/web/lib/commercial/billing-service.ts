@@ -70,6 +70,14 @@ function activatePlanProductsForSubject(subjectId: string, skuId: string) {
     planId,
     status: "active",
   });
+  void import("@/lib/commercial/product-access-durable").then(async (durable) => {
+    await durable.ensureOrgProductSubscriptionsDurable({
+      organisationId: subjectId,
+      productKeys: listOrgProductSubscriptions(subjectId).map((s) => s.productKey),
+      planId,
+      status: "active",
+    });
+  });
 }
 
 function fulfillVerifiedCommercePayment(input: {
@@ -340,6 +348,15 @@ export function startTrialSubscription(input: {
     planId: input.planId,
     status: "trial",
     trialEndsAt,
+  });
+  void import("@/lib/commercial/product-access-durable").then(async (durable) => {
+    await durable.ensureOrgProductSubscriptionsDurable({
+      organisationId: input.organisationId,
+      productKeys: products.subscriptions.map((s) => s.productKey),
+      planId: input.planId,
+      status: "trial",
+      trialEndsAt,
+    });
   });
 
   // Optional basket intent without invoice — conversion requires explicit paid checkout.

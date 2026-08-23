@@ -279,6 +279,7 @@ export function QepPhase3TestCaseDesignerView({
                 value={title}
                 onChange={(event) => setTitle(event.target.value)}
                 className="h-9 rounded-md border border-[var(--color-border)] px-3"
+                data-testid="qep-test-case-title"
               />
             </label>
             <label className="grid gap-1 text-xs">

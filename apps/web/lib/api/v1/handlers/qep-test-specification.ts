@@ -14,7 +14,12 @@ import {
   getPlatformServiceGateway,
 } from "../gateway/bootstrap";
 import { jsonCollectionResponse, jsonDataResponse } from "../response";
-import { parseJsonBody, parsePathParam, parseQuery } from "../schemas/common";
+import {
+  parseJsonBody,
+  parsePathParam,
+  parseQuery,
+  resolvePageLimit,
+} from "../schemas/common";
 import {
   qepTestSpecificationAddRelationshipBodySchema,
   qepTestSpecificationApproveBodySchema,
@@ -116,7 +121,7 @@ export async function handleListQepTestSpecifications(
       query.isAuthoritative === undefined
         ? undefined
         : query.isAuthoritative === "true",
-    limit: query.limit ?? query.perPage,
+    limit: resolvePageLimit(query),
     offset: query.offset,
   };
 

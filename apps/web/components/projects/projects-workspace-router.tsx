@@ -80,7 +80,7 @@ export function ProjectsWorkspaceRouter({
   if (productAccess === null) {
     return (
       <PageShell title="APZ Projects" breadcrumbs={["APZ Projects"]}>
-        <LoadingState label="Checking product access…" />
+        <LoadingState />
       </PageShell>
     );
   }

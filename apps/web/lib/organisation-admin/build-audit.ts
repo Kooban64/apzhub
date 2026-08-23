@@ -6,6 +6,11 @@
 import { createPlatformAuditService } from "@apzhub/platform-audit";
 import { listPlatformTenants } from "@apzhub/platform-identity/server";
 
+import {
+  createOrganisationMemberAuditProvider,
+  createOrganisationProductAccessAuditProvider,
+} from "@/lib/organisation-admin/org-admin-audit-source";
+
 export type OrganisationAdminAuditEvent = {
   readonly id: string;
   readonly occurredAt: string;
@@ -52,7 +57,12 @@ export async function buildOrganisationAdminAudit(
 
   // Empty providers — same honest facade as Platform Admin; tenant filter is mandatory.
   // Never accept client tenantId — session tenant only.
-  const audit = createPlatformAuditService({ providers: [] });
+  const audit = createPlatformAuditService({
+    providers: [
+      createOrganisationMemberAuditProvider(tenantId),
+      createOrganisationProductAccessAuditProvider(tenantId),
+    ],
+  });
   const result = await audit.list({ tenantId, limit });
 
   const q = filters?.q?.trim().toLowerCase() ?? "";
@@ -95,7 +105,7 @@ export async function buildOrganisationAdminAudit(
       message:
         events.length > 0
           ? "Administrative activity for this organisation"
-          : "No audit events are currently available for this organisation (audit providers not attached)",
+          : "No audit events are currently available for this organisation",
     },
     events,
     note: "Strictly tenant-scoped. Cross-tenant audit is never available on Organisation Admin.",

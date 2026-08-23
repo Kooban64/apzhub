@@ -6,7 +6,7 @@ kind: integration
 
 metadata:
   category: integrations
-  description: Read-only GitHub Actions reference adapter for APZ TCMS CI/CD. Not user-facing.
+  description: GitHub Actions adapter for APZ CI execution. Supports Plan-originated workflow_dispatch with Plan/Application/Execution correlation (QXT-012) in addition to read-only TCMS reference operations.
   owner: APZHUB
   tags:
     - github-actions
@@ -32,7 +32,8 @@ integration:
     - artifacts
     - logs-metadata
     - approvals
-    - summary
+    - plan-dispatch
+    - workflow-dispatch
 
 health:
   enabled: true

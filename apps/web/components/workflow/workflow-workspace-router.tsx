@@ -80,7 +80,7 @@ export function WorkflowWorkspaceRouter({
       productLabel={WORKFLOW_PRODUCT_NAME}
       loading={
         <PageShell title={WORKFLOW_PRODUCT_NAME} breadcrumbs={[WORKFLOW_PRODUCT_NAME]}>
-          <LoadingState label="Checking product access…" />
+          <LoadingState />
         </PageShell>
       }
     >

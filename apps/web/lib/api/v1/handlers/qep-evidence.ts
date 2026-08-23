@@ -22,7 +22,12 @@ import {
   getPlatformServiceGateway,
 } from "../gateway/bootstrap";
 import { jsonCollectionResponse, jsonDataResponse } from "../response";
-import { parseJsonBody, parsePathParam, parseQuery } from "../schemas/common";
+import {
+  parseJsonBody,
+  parsePathParam,
+  parseQuery,
+  resolvePageLimit,
+} from "../schemas/common";
 import {
   qepEvidenceAccessCheckBodySchema,
   qepEvidenceActionBodySchema,
@@ -122,7 +127,7 @@ export async function handleListQepEvidence(
   const query = parseQuery(qepEvidenceListQuerySchema, request.nextUrl.searchParams);
   await requireQepProjectMembership(context, query.projectId);
   const service = await requireQepEvidenceGateway();
-  const limit = query.limit ?? query.perPage;
+  const limit = resolvePageLimit(query);
   const offset = query.offset ?? 0;
   const page = await invoke(context, () =>
     service.list(context.serviceContext, {

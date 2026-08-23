@@ -22,6 +22,12 @@ describe("TrafficGovernanceService", () => {
     );
     expect(resolveTrafficPolicy("/api/law/v1/clients").id).toBe("law-api");
     expect(resolveTrafficPolicy("/api/auth/sign-in/email").id).toBe("auth-sensitive");
+    expect(resolveTrafficPolicy("/api/auth/request-password-reset").id).toBe(
+      "auth-sensitive",
+    );
+    expect(resolveTrafficPolicy("/api/auth/send-verification-email").id).toBe(
+      "auth-sensitive",
+    );
     expect(resolveTrafficPolicy("/api/health").id).toBe("public-health");
   });
 

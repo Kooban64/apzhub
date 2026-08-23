@@ -3,6 +3,8 @@
 import { Button } from "@apzhub/ui";
 import type { ReactNode } from "react";
 
+import { ProductPageHeader } from "@/components/shell/product-page-header";
+
 /** Native product name — APZ-ANALYTICS-NATIVE-001-N02 identity */
 export const ANALYTICS_PRODUCT_NAME = "APZ Analytics";
 
@@ -19,48 +21,14 @@ export function PageShell({
   readonly breadcrumbs?: readonly string[];
   readonly children: ReactNode;
 }) {
-  const crumbs =
-    breadcrumbs && breadcrumbs.length > 0
-      ? breadcrumbs
-      : [ANALYTICS_PRODUCT_NAME, title];
-
   return (
-    <div className="flex flex-col gap-6 p-1" data-testid="analytics-page">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <p className="text-xs font-medium uppercase tracking-wide text-[var(--color-muted-foreground)]">
-            {ANALYTICS_PRODUCT_NAME}
-          </p>
-          <nav
-            aria-label="Breadcrumb"
-            className="mt-1 text-xs text-[var(--color-muted-foreground)]"
-            data-testid="analytics-breadcrumbs"
-          >
-            <ol className="flex flex-wrap gap-1">
-              {crumbs.map((crumb, index) => (
-                <li
-                  key={`${crumb}-${index}`}
-                  className="inline-flex items-center gap-1"
-                >
-                  {index > 0 ? <span aria-hidden="true">/</span> : null}
-                  <span>{crumb}</span>
-                </li>
-              ))}
-            </ol>
-          </nav>
-          <h1 className="mt-1 text-2xl font-semibold text-[var(--color-foreground)]">
-            {title}
-          </h1>
-          {description ? (
-            <p className="mt-1 text-sm text-[var(--color-muted-foreground)]">
-              {description}
-            </p>
-          ) : null}
-        </div>
-        {actions ? (
-          <div className="flex flex-wrap items-center gap-2">{actions}</div>
-        ) : null}
-      </header>
+    <div className="flex flex-col gap-6" data-testid="analytics-page">
+      <ProductPageHeader
+        title={title}
+        description={description}
+        actions={actions}
+        breadcrumbs={breadcrumbs}
+      />
       {children}
     </div>
   );

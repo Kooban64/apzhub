@@ -8,6 +8,10 @@ vi.mock("@/lib/platform-admin/build-user-inspector", () => ({
   buildPlatformAdminUserInspector: vi.fn(),
 }));
 
+vi.mock("@apzhub/platform-identity/server", () => ({
+  listPlatformTenants: vi.fn(async () => [{ tenantId: "t-1", name: "Demo Org" }]),
+}));
+
 import { buildPlatformAdminTenantUsers } from "@/lib/platform-admin/build-tenant-users";
 import { buildPlatformAdminUserInspector } from "@/lib/platform-admin/build-user-inspector";
 import {

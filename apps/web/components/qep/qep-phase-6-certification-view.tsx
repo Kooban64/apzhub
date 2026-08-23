@@ -17,7 +17,7 @@ import {
   authoriseCertificationException,
   getReadiness,
 } from "@/lib/qep/qep-assurance-api";
-import { QepErrorState, QepLoadingState, QepStatusBadge } from "./qep-ui";
+import { QepEmptyState, QepErrorState, QepStatusBadge } from "./qep-ui";
 
 const F4_CERTIFIER_AUTHORITY = "quality_certifier";
 const F4_CO_APPROVER_AUTHORITY = "quality_co_approver";
@@ -174,7 +174,11 @@ export function QepPhase6CertificationView() {
   });
 
   if (!selectedId) {
-    return <QepLoadingState label="Select an application to certify." />;
+    return (
+      <div className="p-5" data-testid="qep-certification">
+        <QepEmptyState title="Select an application to certify." />
+      </div>
+    );
   }
 
   const evaluation = evalQ.data;

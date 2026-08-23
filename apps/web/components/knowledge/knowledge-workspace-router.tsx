@@ -68,7 +68,7 @@ export function KnowledgeWorkspaceRouter({
           title={KNOWLEDGE_PRODUCT_NAME}
           breadcrumbs={[KNOWLEDGE_PRODUCT_NAME]}
         >
-          <LoadingState label="Checking product access…" />
+          <LoadingState />
         </PageShell>
       }
     >

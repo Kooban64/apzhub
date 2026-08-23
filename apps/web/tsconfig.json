@@ -126,6 +126,11 @@
       "@apzhub/qep-test-management/presentation": [
         "../../packages/qep-test-management/src/presentation/index.ts"
       ],
+      "@apzhub/quality-execution": ["../../packages/quality-execution/src/index.ts"],
+      "@apzhub/integration-github-actions": [
+        "../../integrations/github-actions/src/index.ts"
+      ],
+      "@apzhub/integration-gitlab-ci": ["../../integrations/gitlab-ci/src/index.ts"],
       "@apzhub/qep-experience": ["../../packages/qep-experience/src/index.ts"],
       "@apzhub/qep-experience/domain": [
         "../../packages/qep-experience/src/domain/index.ts"

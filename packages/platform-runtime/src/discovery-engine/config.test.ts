@@ -16,6 +16,8 @@ describe("Discovery config", () => {
   it("provides default manifest filenames and roots", () => {
     expect(DEFAULT_MANIFEST_FILE_NAMES).toContain("component.yaml");
     expect(DEFAULT_DISCOVERY_ROOTS).toContain("packages/ui/src");
+    expect(DEFAULT_DISCOVERY_ROOTS).toContain("modules");
+    expect(DEFAULT_DISCOVERY_ROOTS).toContain("services");
   });
 
   it("resolves absolute discovery root paths deterministically", () => {

@@ -18,8 +18,9 @@ export function hasQepPermission(
 
 /**
  * Nav visibility for an entitled QEP session.
- * Home-context may truncate the permission list (~80); entitled users still see
- * reader destinations. Source is never implied.
+ * Home-context may truncate the permission list (~80) and is platform-scoped.
+ * Entitled users still see reader destinations when the list has no usable QEP
+ * reader keys. Source is never implied. Server enforcement remains authoritative.
  */
 export function canShowQepNavItem(input: {
   readonly entitled: boolean;
@@ -29,10 +30,22 @@ export function canShowQepNavItem(input: {
   if (!input.entitled) return false;
   if (hasQepPermission(input.permissions, input.required)) return true;
   const granted = input.permissions ?? [];
-  if (granted.length === 0 || granted.length >= 80) {
+  if (qepGrantLooksIncomplete(granted)) {
     return READER_NAV_KEYS.has(input.required);
   }
   return false;
+}
+
+function qepGrantLooksIncomplete(granted: readonly string[]): boolean {
+  if (granted.length === 0 || granted.length >= 80) return true;
+  const qepGranted = granted.filter(
+    (permission) => permission === "*" || permission.startsWith("qep."),
+  );
+  if (qepGranted.length === 0) return true;
+  if (qepGranted.some((permission) => permission === "qep.*" || permission === "*")) {
+    return false;
+  }
+  return !qepGranted.some((permission) => READER_NAV_KEYS.has(permission));
 }
 
 const READER_NAV_KEYS = new Set([

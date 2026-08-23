@@ -1,6 +1,10 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { V3ApzpenPillar } from "@/components/marketing/v3-landing/v3-pillar-apzpen";
+import { V3ApzprdPillar } from "@/components/marketing/v3-landing/v3-pillar-apzprd";
+import { V3ApzqepPillar } from "@/components/marketing/v3-landing/v3-pillar-apzqep";
 import {
   MarketingCtaGroup,
   MarketingEyebrow,
@@ -10,198 +14,74 @@ import {
 } from "@/components/marketing/marketing-ui";
 import { getPublicProduct } from "@/lib/marketing/product-catalogue";
 
-function startHref(packageId?: string): string {
-  return packageId
-    ? `/build?package=${encodeURIComponent(packageId)}&plan=plan.business&seats=1`
-    : "/marketplace";
-}
+const PILLAR_METADATA: Record<
+  string,
+  { title: string; description: string; canonical: string }
+> = {
+  apzprd: {
+    title: "APZPRD — Run the work",
+    description:
+      "Projects, time, support, workflow, knowledge and analytics in one connected APZHUB Pillar.",
+    canonical: "https://apzhub.com/products/apzprd",
+  },
+  apzqep: {
+    title: "APZQEP — Assure the quality",
+    description:
+      "Plan quality, test, understand risk, assess readiness and certify — connected quality for your organisation.",
+    canonical: "https://apzhub.com/products/apzqep",
+  },
+  qep: {
+    title: "APZQEP — Assure the quality",
+    description:
+      "Plan quality, test, understand risk, assess readiness and certify — connected quality for your organisation.",
+    canonical: "https://apzhub.com/products/apzqep",
+  },
+  apzpen: {
+    title: "APZPEN — Strengthen the security",
+    description:
+      "Authorised security testing from scope to report, with evidence your organisation can stand behind.",
+    canonical: "https://apzhub.com/products/apzpen",
+  },
+  pen: {
+    title: "APZPEN — Strengthen the security",
+    description:
+      "Authorised security testing from scope to report, with evidence your organisation can stand behind.",
+    canonical: "https://apzhub.com/products/apzpen",
+  },
+};
 
-function ApzprdDetail() {
-  const modules = [
-    { name: "Projects", detail: "Plan and execute work" },
-    { name: "Support", detail: "Manage customer and internal support" },
-    { name: "Time", detail: "Record and understand time" },
-    { name: "Workflow", detail: "Automate operational processes" },
-    { name: "Analytics", detail: "Understand performance" },
-    { name: "Knowledge", detail: "Capture organisational knowledge" },
-    { name: "Documents", detail: "Manage working documents" },
-  ] as const;
-
-  return (
-    <MarketingSection data-testid="product-detail-apzprd">
-      <MarketingEyebrow>APZPRD</MarketingEyebrow>
-      <MarketingHeading>Productivity</MarketingHeading>
-      <MarketingLead>Everything your team needs to get work done.</MarketingLead>
-      <MarketingCtaGroup
-        primary={{ href: startHref("pkg.apzprd.projects"), label: "Start with APZPRD" }}
-        secondary={{ href: "/pricing", label: "View Pricing" }}
-      />
-      <p className="mt-4 text-sm text-[var(--color-muted-foreground)]">
-        Modules can be provisioned independently. Organisation subscription does not
-        automatically grant every user access — Tenant Admin assigns people and roles.
-      </p>
-      <ul className="mt-10 divide-y divide-[var(--color-border)] border-y border-[var(--color-border)]">
-        {modules.map((m) => (
-          <li
-            key={m.name}
-            className="flex flex-wrap items-baseline justify-between gap-2 py-3"
-          >
-            <span className="font-medium">{m.name}</span>
-            <span className="text-sm text-[var(--color-muted-foreground)]">
-              {m.detail}
-            </span>
-          </li>
-        ))}
-      </ul>
-      <div className="mt-12 border border-[var(--color-border)] bg-[var(--color-muted)]/20 p-6">
-        <h2 className="text-[10px] font-medium tracking-[0.18em] text-[var(--color-muted-foreground)] uppercase">
-          One Workbench
-        </h2>
-        <ul className="mt-4 space-y-2 text-sm text-[var(--color-muted-foreground)]">
-          <li>Search across your work.</li>
-          <li>Act without changing applications.</li>
-          <li>See what needs your attention.</li>
-          <li>Access only the products assigned to you.</li>
-        </ul>
-      </div>
-    </MarketingSection>
-  );
-}
-
-function ApzqepDetail() {
-  return (
-    <MarketingSection data-testid="product-detail-apzqep">
-      <MarketingEyebrow>APZQEP</MarketingEyebrow>
-      <MarketingHeading>Quality Engineering</MarketingHeading>
-      <MarketingLead>Quality connected to the software you ship.</MarketingLead>
-      <MarketingCtaGroup
-        primary={{ href: startHref("pkg.apzqep.starter"), label: "Start with APZQEP" }}
-        secondary={{ href: "/pricing", label: "View Pricing" }}
-      />
-
-      <div className="mt-12 grid gap-10 border-t border-[var(--color-border)] pt-10 md:grid-cols-3">
-        <div>
-          <h2 className="text-[10px] font-medium tracking-[0.18em] text-[var(--color-muted-foreground)] uppercase">
-            Test
-          </h2>
-          <ul className="mt-4 space-y-1.5 text-sm">
-            <li>Test library</li>
-            <li>Plans</li>
-            <li>Manual testing</li>
-            <li>Automated testing</li>
-            <li>Runs and results</li>
-          </ul>
-        </div>
-        <div>
-          <h2 className="text-[10px] font-medium tracking-[0.18em] text-[var(--color-muted-foreground)] uppercase">
-            Understand
-          </h2>
-          <ul className="mt-4 space-y-1.5 text-sm">
-            <li>Defects</li>
-            <li>Evidence</li>
-            <li>Automation</li>
-            <li>Release readiness</li>
-          </ul>
-        </div>
-        <div>
-          <h2 className="text-[10px] font-medium tracking-[0.18em] text-[var(--color-muted-foreground)] uppercase">
-            Connect to Source
-          </h2>
-          <ul className="mt-4 space-y-1.5 text-sm">
-            <li>Repository context</li>
-            <li>Branches and commits</li>
-            <li>CI execution context</li>
-            <li>Read-only source workspace</li>
-            <li>Test ↔ source relationships</li>
-          </ul>
-        </div>
-      </div>
-
-      <div className="mt-12 border border-[var(--color-border)] bg-[var(--color-muted)]/20 p-6">
-        <h2 className="text-[10px] font-medium tracking-[0.18em] text-[var(--color-muted-foreground)] uppercase">
-          From Test to Code
-        </h2>
-        <ol className="mt-4 space-y-1 text-sm text-[var(--color-muted-foreground)]">
-          <li>Test</li>
-          <li>↓ Result</li>
-          <li>↓ Evidence</li>
-          <li>↓ Defect</li>
-          <li>↓ Source</li>
-          <li>↓ Release decision</li>
-        </ol>
-      </div>
-    </MarketingSection>
-  );
-}
-
-function ApzpenDetail() {
-  return (
-    <MarketingSection data-testid="product-detail-apzpen">
-      <MarketingEyebrow>APZPEN</MarketingEyebrow>
-      <MarketingHeading>Security Testing</MarketingHeading>
-      <MarketingLead>
-        Professional penetration testing from authorisation to closure.
-      </MarketingLead>
-      <MarketingCtaGroup
-        primary={{ href: startHref("pkg.apzpen.starter"), label: "Start with APZPEN" }}
-        secondary={{ href: "/pricing", label: "View Pricing" }}
-      />
-
-      <div className="mt-12 grid gap-10 border-t border-[var(--color-border)] pt-10 md:grid-cols-3">
-        <div>
-          <h2 className="text-[10px] font-medium tracking-[0.18em] text-[var(--color-muted-foreground)] uppercase">
-            Engage
-          </h2>
-          <ul className="mt-4 space-y-1.5 text-sm">
-            <li>Engagements</li>
-            <li>Scope</li>
-            <li>Rules of Engagement</li>
-            <li>Assets</li>
-          </ul>
-        </div>
-        <div>
-          <h2 className="text-[10px] font-medium tracking-[0.18em] text-[var(--color-muted-foreground)] uppercase">
-            Test
-          </h2>
-          <ul className="mt-4 space-y-1.5 text-sm">
-            <li>Security activities</li>
-            <li>Professional tools</li>
-            <li>Source review</li>
-            <li>Raw-result triage</li>
-          </ul>
-        </div>
-        <div>
-          <h2 className="text-[10px] font-medium tracking-[0.18em] text-[var(--color-muted-foreground)] uppercase">
-            Resolve
-          </h2>
-          <ul className="mt-4 space-y-1.5 text-sm">
-            <li>Findings</li>
-            <li>Evidence</li>
-            <li>Remediation</li>
-            <li>Retesting</li>
-            <li>Reporting</li>
-          </ul>
-        </div>
-      </div>
-
-      <div className="mt-12 border border-[var(--color-border)] bg-[var(--color-muted)]/20 p-6">
-        <h2 className="text-[10px] font-medium tracking-[0.18em] text-[var(--color-muted-foreground)] uppercase">
-          Controlled by Design
-        </h2>
-        <ul className="mt-4 space-y-2 text-sm text-[var(--color-muted-foreground)]">
-          <li>Testing scope and authorisation remain part of the engagement.</li>
-          <li>Tool execution respects scope and Rules of Engagement.</li>
-        </ul>
-      </div>
-    </MarketingSection>
-  );
+export async function generateMetadata({
+  params,
+}: {
+  readonly params: Promise<{ readonly productId: string }>;
+}): Promise<Metadata> {
+  const { productId } = await params;
+  const pillar = PILLAR_METADATA[productId];
+  if (pillar) {
+    return {
+      title: pillar.title,
+      description: pillar.description,
+      metadataBase: new URL("https://apzhub.com"),
+      alternates: { canonical: pillar.canonical },
+      openGraph: {
+        url: pillar.canonical,
+        title: pillar.title,
+        description: pillar.description,
+        siteName: "APZHUB",
+        type: "website",
+      },
+    };
+  }
+  const product = getPublicProduct(productId);
+  return {
+    title: product ? `${product.name} — APZHUB` : "APZHUB products",
+    metadataBase: new URL("https://apzhub.com"),
+  };
 }
 
 function ModuleDetail({ productId }: { readonly productId: string }) {
   const product = getPublicProduct(productId);
   if (!product || product.kind !== "module") return null;
-
-  const addHref = startHref(product.packageId);
 
   return (
     <MarketingSection data-testid={`product-detail-${product.id}`}>
@@ -220,12 +100,12 @@ function ModuleDetail({ productId }: { readonly productId: string }) {
         </p>
       </div>
       <MarketingCtaGroup
-        primary={{ href: addHref, label: "Get Started" }}
+        primary={{ href: "/contact", label: "Talk to us" }}
         secondary={{ href: "/products", label: "All products" }}
       />
       <p className="mt-6 text-sm">
         <Link href="/marketplace" className="underline">
-          Browse packages
+          Choose for your organisation
         </Link>
       </p>
     </MarketingSection>
@@ -239,9 +119,9 @@ export default async function ProductDetailPage({
 }) {
   const { productId } = await params;
 
-  if (productId === "apzprd") return <ApzprdDetail />;
-  if (productId === "apzqep" || productId === "qep") return <ApzqepDetail />;
-  if (productId === "apzpen" || productId === "pen") return <ApzpenDetail />;
+  if (productId === "apzprd") return <V3ApzprdPillar />;
+  if (productId === "apzqep" || productId === "qep") return <V3ApzqepPillar />;
+  if (productId === "apzpen" || productId === "pen") return <V3ApzpenPillar />;
 
   const product = getPublicProduct(productId);
   if (!product) notFound();

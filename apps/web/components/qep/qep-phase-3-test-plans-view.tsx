@@ -1,10 +1,11 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { useSessionOpenedId } from "@/lib/qep/use-session-opened-id";
 import { parseQepTestPlanRouteId } from "@apzhub/qep-test-plans/presentation";
+import { QEP_TEST_EXECUTION_ROUTES } from "@apzhub/qep-test-execution/presentation";
 import {
   listApplicationEnvironments,
   listApplicationExecutionTargets,
@@ -30,6 +31,7 @@ function titleCase(value: string): string {
 export function QepPhase3TestPlansView({ pathname }: { readonly pathname: string }) {
   const { selectedId } = useQepApplicationContext();
   const queryClient = useQueryClient();
+  const router = useRouter();
   const livePath = usePathname() ?? pathname;
   const routePlanId = parseQepTestPlanRouteId(livePath);
   const { openedId: openedPlanId, setOpenedId: setOpenedPlanId } = useSessionOpenedId(
@@ -128,11 +130,15 @@ export function QepPhase3TestPlansView({ pathname }: { readonly pathname: string
 
   const startExecution = useMutation({
     mutationFn: () => startPlanExecution(planId!),
-    onSuccess: async () => {
+    onSuccess: async (result) => {
       await queryClient.invalidateQueries({
         queryKey: ["qep-test-plan-executions", planId],
       });
       await queryClient.invalidateQueries({ queryKey: ["qep-presented-executions"] });
+      const first = result.executions[0];
+      if (first) {
+        router.push(QEP_TEST_EXECUTION_ROUTES.detail(first.id));
+      }
     },
   });
 
@@ -304,17 +310,23 @@ export function QepPhase3TestPlansView({ pathname }: { readonly pathname: string
                   value={capability}
                   onChange={(event) => setCapability(event.target.value)}
                   className="h-9 rounded-md border border-[var(--color-border)] px-2 text-xs"
+                  data-testid="qep-plan-strategy-capability"
                 >
                   <option value="browser_automation">Browser Automation</option>
                   <option value="api_verification">API Verification</option>
+                  <option value="accessibility">Accessibility</option>
+                  <option value="unit_component">Unit / Component</option>
                   <option value="sast">SAST</option>
                   <option value="dast">DAST</option>
+                  <option value="sca">SCA</option>
+                  <option value="performance">Performance</option>
                   <option value="manual_verification">Manual Verification</option>
                 </select>
                 <select
                   value={surface}
                   onChange={(event) => setSurface(event.target.value)}
                   className="h-9 rounded-md border border-[var(--color-border)] px-2 text-xs"
+                  data-testid="qep-plan-strategy-surface"
                 >
                   <option value="web">Web</option>
                   <option value="api">API</option>
@@ -325,6 +337,7 @@ export function QepPhase3TestPlansView({ pathname }: { readonly pathname: string
                   value={environmentId}
                   onChange={(event) => setEnvironmentId(event.target.value)}
                   className="h-9 rounded-md border border-[var(--color-border)] px-2 text-xs"
+                  data-testid="qep-plan-strategy-environment"
                 >
                   <option value="">Environment</option>
                   {(envQ.data?.items ?? []).map((item) => (
@@ -443,16 +456,19 @@ export function QepPhase3TestPlansView({ pathname }: { readonly pathname: string
             onChange={(event) => setTitle(event.target.value)}
             placeholder="Plan title"
             className="h-9 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-xs"
+            data-testid="qep-test-plan-title"
           />
           <input
             value={objective}
             onChange={(event) => setObjective(event.target.value)}
             placeholder="Objective"
             className="h-9 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-xs"
+            data-testid="qep-test-plan-objective"
           />
           <button
             type="submit"
             className="inline-flex h-9 items-center rounded-md bg-[var(--color-primary)] px-3 text-xs font-medium text-[var(--color-primary-foreground)]"
+            data-testid="qep-test-plan-add"
           >
             + Add Plan
           </button>

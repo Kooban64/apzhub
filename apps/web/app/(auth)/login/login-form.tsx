@@ -1,7 +1,6 @@
 "use client";
 
-import { signIn } from "@apzhub/auth";
-import { Button, Input } from "@apzhub/ui";
+import { sanitizeAuthCallbackUrl, signIn } from "@apzhub/auth";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -16,11 +15,12 @@ type PersonaOption = {
   group: "platform" | "organisation" | "individual";
 };
 
-function selfServeRegisterEnabled(): boolean {
-  return (
-    process.env.NEXT_PUBLIC_ALLOW_SELF_SERVE_REGISTER === "true" ||
-    process.env.NEXT_PUBLIC_ALLOW_DEV_REGISTRATION === "true"
-  );
+function isVerificationRequired(
+  error: { code?: string; message?: string } | null,
+): boolean {
+  const code = error?.code ?? "";
+  const message = error?.message ?? "";
+  return code === "EMAIL_NOT_VERIFIED" || /verif/i.test(message);
 }
 
 export function LoginForm({
@@ -30,7 +30,7 @@ export function LoginForm({
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get("callbackUrl") ?? "/workspace/home";
+  const callbackUrl = sanitizeAuthCallbackUrl(searchParams.get("callbackUrl"));
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -55,19 +55,19 @@ export function LoginForm({
     const result = await signIn.email({ email: nextEmail, password: nextPassword });
     if (result.error) {
       setLoading(false);
-      setError(result.error.message ?? "Sign in failed");
+      if (isVerificationRequired(result.error)) {
+        router.push(
+          `/verify?email=${encodeURIComponent(nextEmail)}&next=${encodeURIComponent(callbackUrl)}`,
+        );
+        return;
+      }
+      setError("Email or password is incorrect.");
       return;
     }
-    const defaultDest =
-      callbackUrl === "/" || callbackUrl.startsWith("/login")
-        ? "/workspace/home"
-        : callbackUrl;
     const dest =
-      callbackUrl === "/" ||
-      callbackUrl.startsWith("/login") ||
       callbackUrl === "/workspace/home"
-        ? await resolveLandingPath(defaultDest)
-        : defaultDest;
+        ? await resolveLandingPath(callbackUrl)
+        : callbackUrl;
     setLoading(false);
     router.push(dest);
     router.refresh();
@@ -104,69 +104,66 @@ export function LoginForm({
   }
 
   return (
-    <div>
+    <div data-testid="auth-sign-in">
+      <h1 className="text-2xl font-semibold tracking-tight text-[var(--v3-navy)] sm:text-[1.75rem]">
+        Sign in.
+      </h1>
+      <p className="mt-2 text-sm leading-6 text-[var(--v3-slate-dark)]">
+        Use your APZHUB email and password.
+      </p>
       <QuickLoginSelect
         personas={demoPersonas}
         disabled={loading}
         onSelect={(p) => void handleQuickLogin(p)}
       />
-      <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
-        <Input
-          label="Email"
-          name="email"
-          type="email"
-          autoComplete="email"
-          placeholder="you@company.com"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
-        <Input
-          label="Password"
-          name="password"
-          type="password"
-          autoComplete="current-password"
-          placeholder="••••••••"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
-        <label className="flex items-center gap-2 text-sm text-[var(--color-muted-foreground)]">
-          <input type="checkbox" name="remember" data-testid="login-remember" />
-          Remember me
+      <form className="mt-8 flex flex-col gap-5" onSubmit={(e) => void handleSubmit(e)}>
+        <label className="flex flex-col gap-1.5 text-sm font-medium text-[var(--v3-navy)]">
+          Email
+          <input
+            className="v3-field"
+            name="email"
+            type="email"
+            autoComplete="email"
+            placeholder="you@company.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+        </label>
+        <label className="flex flex-col gap-1.5 text-sm font-medium text-[var(--v3-navy)]">
+          Password
+          <input
+            className="v3-field"
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
         </label>
         {error ? (
-          <p className="text-sm text-[var(--color-destructive)]" role="alert">
+          <p
+            className="text-sm text-[#b91c1c]"
+            role="alert"
+            data-testid="auth-sign-in-error"
+          >
             {error}
           </p>
         ) : null}
-        <Button type="submit" className="h-10 w-full" disabled={loading}>
-          {loading ? "Signing in…" : "Sign in"}
-        </Button>
-      </form>
-      <div className="mt-6 flex flex-col gap-2 text-sm">
-        <Link
-          href="/forgot-password"
-          className="text-[var(--color-primary)] hover:underline"
+        <button
+          type="submit"
+          className="v3-landing-btn-primary h-11 w-full"
+          disabled={loading}
         >
-          Forgot password?
+          {loading ? "Signing in…" : "Sign in"}
+        </button>
+      </form>
+      <p className="mt-6">
+        <Link href="/forgot-password" className="v3-auth-link">
+          Forgot password
         </Link>
-        {selfServeRegisterEnabled() ? (
-          <p className="text-[var(--color-muted-foreground)]">
-            New to APZ?{" "}
-            <Link
-              href={
-                callbackUrl.includes("/onboarding")
-                  ? `/register?${callbackUrl.includes("?") ? callbackUrl.split("?")[1] : ""}`
-                  : "/register"
-              }
-              className="text-[var(--color-primary)] hover:underline"
-            >
-              Create account
-            </Link>
-          </p>
-        ) : null}
-      </div>
+      </p>
     </div>
   );
 }

@@ -82,6 +82,23 @@ describe("QEP Application registry", () => {
     expect(target.config.credentialRef).toBe("vault://qep/qa-host");
   });
 
+  it("accepts apzpen as an explicit infrastructure target type", async () => {
+    const registry = createQepApplicationRegistry();
+    const app = await registry.service.create({
+      tenantId: "tenant_a",
+      name: "APZHUB",
+      key: "HUB2",
+      actorId: "user_1",
+    });
+    const target = await registry.service.createExecutionTarget("tenant_a", app.id, {
+      name: "PEN estate",
+      targetType: "apzpen",
+      actorId: "user_1",
+      config: { engagementId: "eng-1", credentialRef: "vault://pen/eng" },
+    });
+    expect(target.targetType).toBe("apzpen");
+  });
+
   it("rejects Web/API/Repository as infrastructure execution target types", async () => {
     const registry = createQepApplicationRegistry();
     const app = await registry.service.create({

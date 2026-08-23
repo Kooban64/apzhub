@@ -43,7 +43,11 @@ export async function askAi(input: {
   const response = await fetch("/api/v1/qep/ai/ask", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify(input),
+    body: JSON.stringify({
+      applicationId: input.applicationId,
+      question: input.question,
+      instruction: input.question,
+    }),
   });
   return parseJson<{
     ephemeral: true;

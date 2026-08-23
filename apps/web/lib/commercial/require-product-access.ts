@@ -1,6 +1,9 @@
 /**
  * Product entitlement gate — org subscription ∩ user grant ∩ available.
  * Complements RBAC (requireQepPermission) and capability entitlements.
+ *
+ * Runtime authority is the request snapshot (Postgres SoR). File evaluation
+ * remains for unit tests that do not attach a snapshot.
  */
 
 import type { PlatformApiRequestContext } from "@/lib/api/v1/auth/with-platform-api-auth";
@@ -12,6 +15,8 @@ import {
   listOrgProductSubscriptions,
   listUserProductGrants,
 } from "@/lib/commercial/product-access";
+import { hasProductAccessDurable } from "@/lib/commercial/product-access-durable";
+import type { TenantEntitlementSnapshot } from "@/lib/commercial/resolve-entitlements";
 
 export type ProductAccessDecision =
   | { readonly allowed: true }
@@ -21,6 +26,22 @@ export type ProductAccessDecision =
         "product_unavailable" | "org_not_subscribed" | "user_not_granted";
       readonly productKey: ProductKey;
     };
+
+export function evaluateProductAccessFromSnapshot(
+  snapshot: TenantEntitlementSnapshot,
+  productKey: ProductKey,
+): ProductAccessDecision {
+  if (!isProductAvailable(productKey)) {
+    return { allowed: false, reason: "product_unavailable", productKey };
+  }
+  if (snapshot.productKeys.includes(productKey)) {
+    return { allowed: true };
+  }
+  if (!snapshot.orgProductKeys.includes(productKey)) {
+    return { allowed: false, reason: "org_not_subscribed", productKey };
+  }
+  return { allowed: false, reason: "user_not_granted", productKey };
+}
 
 export function evaluateProductAccess(input: {
   readonly organisationId: string;
@@ -71,6 +92,50 @@ export function evaluateProductAccess(input: {
   };
 }
 
+export async function evaluateProductAccessAuthoritative(input: {
+  readonly organisationId: string;
+  readonly userId: string;
+  readonly productKey: ProductKey;
+}): Promise<ProductAccessDecision> {
+  if (!isProductAvailable(input.productKey)) {
+    return {
+      allowed: false,
+      reason: "product_unavailable",
+      productKey: input.productKey,
+    };
+  }
+  if (await hasProductAccessDurable(input)) {
+    return { allowed: true };
+  }
+  const { listOrgProductSubscriptionsDurable, listUserProductGrantsDurable } =
+    await import("@/lib/commercial/product-access-durable");
+  const orgHas = (await listOrgProductSubscriptionsDurable(input.organisationId)).some(
+    (s) => s.productKey === input.productKey,
+  );
+  if (!orgHas) {
+    return {
+      allowed: false,
+      reason: "org_not_subscribed",
+      productKey: input.productKey,
+    };
+  }
+  const userHas = (await listUserProductGrantsDurable(input)).some(
+    (g) => g.productKey === input.productKey,
+  );
+  if (!userHas) {
+    return {
+      allowed: false,
+      reason: "user_not_granted",
+      productKey: input.productKey,
+    };
+  }
+  return {
+    allowed: false,
+    reason: "product_unavailable",
+    productKey: input.productKey,
+  };
+}
+
 export function requireProductAccess(
   context: PlatformApiRequestContext,
   productKey: ProductKey,
@@ -84,11 +149,13 @@ export function requireProductAccess(
       message: "Tenant membership required for product access",
     });
   }
-  const decision = evaluateProductAccess({
-    organisationId,
-    userId,
-    productKey,
-  });
+  const decision = context.productAccess
+    ? evaluateProductAccessFromSnapshot(context.productAccess, productKey)
+    : evaluateProductAccess({
+        organisationId,
+        userId,
+        productKey,
+      });
   if (!decision.allowed) {
     throw new PlatformApiHttpError(403, {
       code: "PRODUCT_ACCESS_DENIED",

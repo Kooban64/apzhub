@@ -1,0 +1,36 @@
+{
+  "visited": [
+    "baselines",
+    "relationships",
+    "verification",
+    "verification-queue",
+    "trace-links",
+    "trace-matrix",
+    "trace-taxonomy",
+    "dashboards",
+    "execution-plans",
+    "quality-flows",
+    "search",
+    "domains",
+    "quality-journey",
+    "early-check",
+    "pr-quality",
+    "quality-graph",
+    "rc",
+    "ai-workspace",
+    "enterprise-requirements",
+    "enterprise-matrix",
+    "reporting-metrics"
+  ],
+  "failures": [
+    "source-repositories (/workspace/source/repositories): recovered page failed: page.waitForTimeout: Test timeout of 1200000ms exceeded.",
+    "source-changes (/workspace/source/changes): recovered page failed: browserContext.newPage: Protocol error (Target.createTarget): browserContextId",
+    "requirements-new (/workspace/qep/requirements/new): recovered page failed: browserContext.newPage: Target page, context or browser has been closed",
+    "test-cases-new (/workspace/qep/test-specifications/new): recovered page failed: browserContext.newPage: Target page, context or browser has been closed",
+    "test-plans-new (/workspace/qep/test-plans/new): recovered page failed: browserContext.newPage: Target page, context or browser has been closed",
+    "suites-new (/workspace/qep/suites/new): recovered page failed: browserContext.newPage: Target page, context or browser has been closed",
+    "executions-new (/workspace/qep/test-execution/new): recovered page failed: browserContext.newPage: Target page, context or browser has been closed",
+    "defects-new (/workspace/qep/defects/new): recovered page failed: browserContext.newPage: Target page, context or browser has been closed",
+    "evidence-new (/workspace/qep/evidence/new): recovered page failed: browserContext.newPage: Target page, context or browser has been closed"
+  ]
+}

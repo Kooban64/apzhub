@@ -14,7 +14,12 @@ import {
   getPlatformServiceGateway,
 } from "../gateway/bootstrap";
 import { jsonCollectionResponse, jsonDataResponse } from "../response";
-import { parseJsonBody, parsePathParam, parseQuery } from "../schemas/common";
+import {
+  parseJsonBody,
+  parsePathParam,
+  parseQuery,
+  resolvePageLimit,
+} from "../schemas/common";
 import {
   qepVerificationAssignBodySchema,
   qepVerificationCompleteBodySchema,
@@ -112,7 +117,7 @@ export async function handleListQepVerifications(
       subjectKind: query.subjectKind,
       subjectArtefactId: query.subjectArtefactId,
       authorityActorId: query.authorityActorId,
-      limit: query.limit ?? query.perPage,
+      limit: resolvePageLimit(query),
       offset: query.offset,
     }),
   );

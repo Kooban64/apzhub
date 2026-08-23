@@ -64,17 +64,28 @@ export function QepPhase4ExecutionsView({ pathname }: { readonly pathname: strin
   const livePath = usePathname() ?? pathname;
   const routeId = parseQepTestExecutionRouteId(livePath);
   const { openedId, setOpenedId } = useSessionOpenedId("apzqep.openedExecutionId");
+  const [pendingId, setPendingId] = useState<string | null>(null);
   const executionId =
-    routeId ?? (isQepTestExecutionHomeRoute(livePath) ? null : openedId);
+    routeId ?? pendingId ?? (isQepTestExecutionHomeRoute(livePath) ? null : openedId);
   if (executionId) {
     return (
       <Phase4ExecutionDetail
         executionId={executionId}
-        onBack={() => setOpenedId(null)}
+        onBack={() => {
+          setPendingId(null);
+          setOpenedId(null);
+        }}
       />
     );
   }
-  return <Phase4ExecutionList onOpen={(id) => setOpenedId(id)} />;
+  return (
+    <Phase4ExecutionList
+      onOpen={(id) => {
+        setPendingId(id);
+        setOpenedId(id);
+      }}
+    />
+  );
 }
 
 function Phase4ExecutionList({ onOpen }: { readonly onOpen: (id: string) => void }) {
@@ -99,8 +110,13 @@ function Phase4ExecutionList({ onOpen }: { readonly onOpen: (id: string) => void
 
   const start = useMutation({
     mutationFn: () => startPlanExecution(planId),
-    onSuccess: async () => {
+    onSuccess: async (result) => {
       await queryClient.invalidateQueries({ queryKey: ["qep-presented-executions"] });
+      const first = result.executions[0];
+      if (first) {
+        onOpen(first.id);
+        router.push(QEP_TEST_EXECUTION_ROUTES.detail(first.id));
+      }
     },
   });
 
@@ -132,8 +148,18 @@ function Phase4ExecutionList({ onOpen }: { readonly onOpen: (id: string) => void
       </div>
     );
   }
-  if (listQ.isError) return <QepErrorState message={(listQ.error as Error).message} />;
-  if (listQ.isLoading) return <QepLoadingState label="Loading executions…" />;
+  if (listQ.isError)
+    return (
+      <div data-testid="qep-executions">
+        <QepErrorState message={(listQ.error as Error).message} />
+      </div>
+    );
+  if (listQ.isLoading)
+    return (
+      <div data-testid="qep-executions">
+        <QepLoadingState label="Loading executions…" />
+      </div>
+    );
 
   return (
     <div
@@ -232,35 +258,46 @@ function Phase4ExecutionList({ onOpen }: { readonly onOpen: (id: string) => void
             </tr>
           </thead>
           <tbody>
-            {filtered.map((row) => (
-              <tr
-                key={row.id}
-                className="cursor-pointer border-t border-[var(--color-border)]"
-                data-testid={`qep-execution-row-${row.id}`}
-                onClick={() => {
-                  onOpen(row.id);
-                  router.push(openHref(row));
-                }}
-              >
-                <td className="px-3 py-2 font-medium">{row.name ?? row.id}</td>
-                <td>{row.name ?? "—"}</td>
-                <td>
-                  {plansQ.data?.find((plan) => plan.id === row.planId)?.title ??
-                    row.planId ??
-                    "—"}
-                </td>
-                <td>{titleCase(row.type)}</td>
-                <td>{row.environmentName ?? row.environmentId ?? "—"}</td>
-                <td>{titleCase(row.method)}</td>
-                <td data-testid="qep-execution-status">{titleCase(row.status)}</td>
-                <td data-testid="qep-execution-result">{titleCase(row.result)}</td>
-                <td>
-                  {row.progressPercent !== undefined ? `${row.progressPercent}%` : "—"}
-                </td>
-                <td>{row.ownerId ?? "—"}</td>
-                <td>{formatWhen(row.updatedAt ?? row.executedAt)}</td>
-              </tr>
-            ))}
+            {filtered.map((row) => {
+              const planTitle =
+                plansQ.data?.find((plan) => plan.id === row.planId)?.title ??
+                row.name ??
+                "";
+              return (
+                <tr
+                  key={row.id}
+                  className="cursor-pointer border-t border-[var(--color-border)]"
+                  data-testid={`qep-execution-row-${row.id}`}
+                  data-plan-title={planTitle}
+                  onClick={() => {
+                    onOpen(row.id);
+                    router.push(openHref(row));
+                  }}
+                >
+                  <td className="px-3 py-2 font-medium">{row.name ?? row.id}</td>
+                  <td>{row.name ?? "—"}</td>
+                  <td>
+                    {plansQ.data?.find((plan) => plan.id === row.planId)?.title ??
+                      row.planId ??
+                      "—"}
+                  </td>
+                  <td>{titleCase(row.type)}</td>
+                  <td>{row.environmentName ?? row.environmentId ?? "—"}</td>
+                  <td>{titleCase(row.method)}</td>
+                  <td data-testid="qep-execution-status">{titleCase(row.status)}</td>
+                  <td data-testid="qep-execution-result-cell">
+                    {titleCase(row.result)}
+                  </td>
+                  <td>
+                    {row.progressPercent !== undefined
+                      ? `${row.progressPercent}%`
+                      : "—"}
+                  </td>
+                  <td>{row.ownerId ?? "—"}</td>
+                  <td>{formatWhen(row.updatedAt ?? row.executedAt)}</td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
@@ -482,8 +519,11 @@ function ManualWorkspace({
   const complete = useMutation({
     mutationFn: async () => {
       if (!execution) throw new Error("execution.required");
+      const latest = await getExecutionInvestigation(execution.id);
+      const expectedRevision = latest.testExecution?.revision ?? revisionRef.current;
+      revisionRef.current = expectedRevision;
       const updated = await performExecutionAction(execution.id, "complete", {
-        expectedRevision: revisionRef.current,
+        expectedRevision,
       });
       revisionRef.current = updated.revision;
       return updated;
@@ -540,6 +580,13 @@ function ManualWorkspace({
       await refreshInvestigation();
     },
   });
+  const busy =
+    save.isPending ||
+    attach.isPending ||
+    defect.isPending ||
+    complete.isPending ||
+    pause.isPending ||
+    resume.isPending;
 
   return (
     <div
@@ -570,6 +617,7 @@ function ManualWorkspace({
             <button
               type="button"
               className="h-9 rounded-md border border-[var(--color-border)] px-3 text-xs"
+              disabled={busy}
               onClick={() => pause.mutate()}
               data-testid="qep-execution-pause"
             >
@@ -583,6 +631,7 @@ function ManualWorkspace({
             <button
               type="button"
               className="h-9 rounded-md border border-[var(--color-border)] px-3 text-xs"
+              disabled={busy}
               onClick={() => resume.mutate()}
               data-testid="qep-execution-resume"
             >
@@ -596,6 +645,7 @@ function ManualWorkspace({
             <button
               type="button"
               className="h-9 rounded-md bg-[var(--color-primary)] px-3 text-xs text-[var(--color-primary-foreground)]"
+              disabled={busy}
               onClick={() => complete.mutate()}
               data-testid="qep-execution-complete"
             >
@@ -711,7 +761,7 @@ function ManualWorkspace({
             <button
               type="button"
               className="h-9 rounded-md border border-[var(--color-border)] px-3 text-xs"
-              disabled={save.isPending}
+              disabled={busy}
               onClick={() => save.mutate(false)}
               data-testid="qep-step-save"
             >
@@ -720,7 +770,7 @@ function ManualWorkspace({
             <button
               type="button"
               className="h-9 rounded-md bg-[var(--color-primary)] px-3 text-xs text-[var(--color-primary-foreground)]"
-              disabled={save.isPending}
+              disabled={busy}
               onClick={() => save.mutate(true)}
               data-testid="qep-step-save-next"
             >
@@ -752,6 +802,7 @@ function ManualWorkspace({
             <button
               type="button"
               className="mt-2 h-8 rounded-md border border-[var(--color-border)] px-3 text-xs"
+              disabled={busy}
               onClick={() => attach.mutate()}
               data-testid="qep-evidence-attach"
             >
@@ -789,7 +840,7 @@ function ManualWorkspace({
             <button
               type="button"
               className="mt-2 h-8 rounded-md border border-[var(--color-border)] px-3 text-xs"
-              disabled={!confirmDefect}
+              disabled={!confirmDefect || busy}
               onClick={() => defect.mutate()}
               data-testid="qep-defect-create"
             >

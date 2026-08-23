@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server";
 
 import {
   DESTINATION_PERMISSION,
+  answerAskFromAnalysis,
   hasSourceRead,
   proposalAuditRefs,
   type ProposalType,
@@ -191,24 +192,42 @@ export async function handleAiAsk(
       includeSource: Boolean(body.includeSource),
       evidenceExtract: Boolean(body.evidenceExtract),
     });
-    const model = await invokeQepAiModel({
-      granted: grantedOf(context),
-      context: composed,
-      instruction,
-      mode: "ask",
+    const analysis = await composeDeterministicQualityAnalysis({
+      tenantId,
+      applicationId: application.id,
     });
+    let provider = "qep_facts";
+    let answer = "";
+    try {
+      const model = await invokeQepAiModel({
+        granted: grantedOf(context),
+        context: composed,
+        instruction,
+        mode: "ask",
+      });
+      answer = (model.text ?? String(model.content.answer ?? "")).trim();
+      if (answer) provider = model.provider;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (message.startsWith("ai.source.")) {
+        mapError(error);
+      }
+    }
+    if (!answer) {
+      answer = answerAskFromAnalysis(instruction, analysis);
+    }
     audit(
       "ai.model.invoked",
       context,
-      `ask application:${application.id} sourceAuthorised:${composed.sourceAuthorised}`,
+      `ask application:${application.id} sourceAuthorised:${composed.sourceAuthorised} provider:${provider}`,
     );
     return jsonDataResponse(
       {
         ephemeral: true,
-        answer: model.text ?? String(model.content.answer ?? ""),
+        answer,
         sourceAccess: composed.sourceAccess,
         sourceAuthorised: composed.sourceAuthorised,
-        provider: model.provider,
+        provider,
       },
       context.tracing,
     );

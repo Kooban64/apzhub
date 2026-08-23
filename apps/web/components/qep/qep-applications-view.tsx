@@ -51,6 +51,7 @@ function RegisterForm({ onClose }: { readonly onClose: () => void }) {
           value={name}
           onChange={(event) => setName(event.target.value)}
           className="mt-1 h-9 w-full rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-3"
+          data-testid="qep-application-name"
         />
       </label>
       <label className="block">
@@ -60,6 +61,7 @@ function RegisterForm({ onClose }: { readonly onClose: () => void }) {
           value={key}
           onChange={(event) => setKey(event.target.value.toUpperCase())}
           className="mt-1 h-9 w-full rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-3 uppercase"
+          data-testid="qep-application-key"
         />
       </label>
       <label className="block">
@@ -76,6 +78,7 @@ function RegisterForm({ onClose }: { readonly onClose: () => void }) {
           value={status}
           onChange={(event) => setStatus(event.target.value as "setup" | "active")}
           className="mt-1 h-9 w-full rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-2"
+          data-testid="qep-application-status"
         >
           <option value="setup">Setup</option>
           <option value="active">Active</option>

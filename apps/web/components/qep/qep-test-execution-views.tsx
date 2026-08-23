@@ -179,15 +179,9 @@ function ExecutionExplorerTable({
       rows={items.map((row) => ({
         id: row.id,
         href: QEP_TEST_EXECUTION_ROUTES.detail(row.id),
+        testId: `qep-execution-row-${row.id}`,
         cells: [
-          <Link
-            key={`${row.id}-num`}
-            className="font-medium text-[var(--color-primary)] underline"
-            href={QEP_TEST_EXECUTION_ROUTES.detail(row.id)}
-            data-testid={`qep-execution-row-${row.id}`}
-          >
-            {row.executionNumber}
-          </Link>,
+          row.executionNumber,
           <QepStatusBadge key={`${row.id}-status`} status={row.status} />,
           row.mode,
           row.outcome ?? "—",

@@ -325,6 +325,43 @@ describe("QEP Test management — Phase 3", () => {
     expect(updated.strategy[0]?.infrastructureTargetType).toBe("managed_runner");
   });
 
+  it("accepts unit_component and sca as Plan capabilities", async () => {
+    const { service } = registry();
+    const plan = await service.createPlan({
+      tenantId: "tenant_a",
+      applicationId: "qapp-1",
+      actorId: "user_1",
+      title: "Mixed",
+      objective: "Unit and SCA",
+    });
+    const withUnit = await service.addStrategyGroup({
+      tenantId: "tenant_a",
+      planId: plan.id,
+      actorId: "user_1",
+      strategy: {
+        name: "Unit",
+        verificationCapability: "unit_component",
+        executionSurface: "repository",
+        infrastructureTargetType: "ci_pipeline",
+      },
+    });
+    const withSca = await service.addStrategyGroup({
+      tenantId: "tenant_a",
+      planId: withUnit.id,
+      actorId: "user_1",
+      strategy: {
+        name: "SCA",
+        verificationCapability: "sca",
+        executionSurface: "repository",
+        infrastructureTargetType: "apzpen",
+      },
+    });
+    expect(withSca.strategy.map((row) => row.verificationCapability)).toEqual([
+      "unit_component",
+      "sca",
+    ]);
+  });
+
   it("refuses Web/API/Repository as infrastructure target types", async () => {
     const { service } = registry();
     const plan = await service.createPlan({
@@ -626,6 +663,42 @@ describe("QEP Test management — Phase 4", () => {
     const strategy = await service.getStrategySnapshot("tenant_a", "tex-run-1");
     expect(strategy?.environmentName).toBe("QA");
     expect(strategy?.verificationCapability).toBe("manual_verification");
+  });
+
+  it("freezes every strategy group, not only the first", async () => {
+    const { service, plan, testCase } = await seededPlan();
+    await service.addStrategyGroup({
+      tenantId: "tenant_a",
+      planId: plan.id,
+      actorId: "user_1",
+      strategy: {
+        name: "Browsers",
+        verificationCapability: "browser_automation",
+        executionSurface: "web",
+      },
+    });
+    await service.addStrategyGroup({
+      tenantId: "tenant_a",
+      planId: plan.id,
+      actorId: "user_1",
+      strategy: {
+        name: "API",
+        verificationCapability: "api_verification",
+        executionSurface: "api",
+      },
+    });
+    await service.freezeExecutionStart({
+      tenantId: "tenant_a",
+      executionId: "tex-run-multi",
+      executionKind: "test_execution",
+      specificationId: testCase.id,
+      planId: plan.id,
+    });
+    const snapshots = await service.listStrategySnapshots("tenant_a", "tex-run-multi");
+    expect(snapshots.map((row) => row.verificationCapability)).toEqual([
+      "browser_automation",
+      "api_verification",
+    ]);
   });
 
   it("records retest and rerun as distinct new-execution relations", async () => {

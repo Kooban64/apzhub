@@ -1,13 +1,15 @@
 # APZ tools clusters (host runners)
 
-Three host workspaces under `~/apztools` map to commercial pillars:
+Three host workspaces under `~/apztools` map to commercial pillars. Start tools **per component** (sold slice), not as one mixed cluster, unless the utility is shared (PDF/Typst). See [APZTOOLS-COMPONENT-SLICES.md](../../../docs/operations/APZTOOLS-COMPONENT-SLICES.md).
 
 | Host path                                               | Pillar     | Compose project                       |
 | ------------------------------------------------------- | ---------- | ------------------------------------- |
 | [`~/apztools/security`](../../../../apztools/README.md) | **APZPEN** | `apzqep-pentest` + `apzqep-greenbone` |
 | `~/apztools/quality`                                    | **APZQEP** | `apzqep-testing`                      |
-| `~/apztools/workbench`                                  | **APZPRD** | (scratch / future job I/O)            |
-| `~/apztools/shared`                                     | shared     | mounted read-only into runners        |
+| `~/apztools/workbench`                                  | **APZPRD** | LTS engines; job I/O only             |
+| `~/apztools/shared`                                     | shared     | PDF/Typst + fixtures (`/shared` ro)   |
+
+Component profiles: `qep-e2e` · `qep-unit` · `qep-a11y` · `qep-perf` · `qep-api` · `qep-reporting` · `pen-dast` · `pen-sast` · `pen-sca` · … (`./up-component.sh <profile>`).
 
 Aliases (compat): `pentest` → `security`, `testing` → `quality`.
 

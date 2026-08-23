@@ -142,13 +142,36 @@ function runDiscoveryStep(context: OrchestratorRuntimeContext): OrchestratorStep
     ...context.configuration.discovery,
   });
 
-  if (discovery.diagnostics.length > 0 && context.configuration.failFast) {
+  const fatalDiscoveryCodes = new Set([
+    "ROOT_NOT_FOUND",
+    "SCAN_ERROR",
+    "READ_ERROR",
+    "MANIFEST_PARSE_ERROR",
+  ]);
+  const fatalDiscovery = discovery.diagnostics.filter((diagnostic) =>
+    fatalDiscoveryCodes.has(diagnostic.code),
+  );
+  const skipped = discovery.diagnostics.filter(
+    (diagnostic) => !fatalDiscoveryCodes.has(diagnostic.code),
+  );
+  if (skipped.length > 0) {
+    context.warnings.push(
+      ...skipped.map((diagnostic) =>
+        orchestratorError("ORCHESTRATOR_DISCOVERY_FAILED", diagnostic.message, {
+          step: "discovery",
+          subsystem: "discovery-engine",
+        }),
+      ),
+    );
+  }
+
+  if (fatalDiscovery.length > 0 && context.configuration.failFast) {
     return {
       step: "discovery",
       success: false,
       durationMs: 0,
-      message: `Discovery reported ${discovery.diagnostics.length} diagnostic(s)`,
-      errors: discovery.diagnostics.map((diagnostic) =>
+      message: `Discovery reported ${fatalDiscovery.length} fatal diagnostic(s)`,
+      errors: fatalDiscovery.map((diagnostic) =>
         orchestratorError("ORCHESTRATOR_DISCOVERY_FAILED", diagnostic.message, {
           step: "discovery",
           subsystem: "discovery-engine",
@@ -249,16 +272,6 @@ function runManifestEngineStep(
     validated.push(next);
   }
 
-  if (errors.length > 0 && context.configuration.failFast) {
-    return {
-      step: "manifest-engine",
-      success: false,
-      durationMs: 0,
-      message: `Manifest Engine rejected ${errors.length} capability(s)`,
-      errors,
-    };
-  }
-
   if (validated.length === 0) {
     return {
       step: "manifest-engine",
@@ -279,7 +292,7 @@ function runManifestEngineStep(
 
   context.capabilities = validated;
   context.manifestRejectedCount = errors.length;
-  if (errors.length > 0 && !context.configuration.failFast) {
+  if (errors.length > 0) {
     context.warnings.push(...errors);
   }
 
@@ -295,7 +308,29 @@ function runManifestEngineStep(
 function runDependencyGraphStep(
   context: OrchestratorRuntimeContext,
 ): OrchestratorStepResult {
-  const resolved = resolveCapabilityDependencies(context.capabilities);
+  let remaining = [...context.capabilities];
+  let resolved = resolveCapabilityDependencies(remaining);
+
+  if (!resolved.success) {
+    const dropIds = new Set(
+      resolved.errors
+        .filter((error) => error.code === "MISSING_DEPENDENCY" && error.capabilityId)
+        .map((error) => error.capabilityId as string),
+    );
+    if (dropIds.size > 0 && dropIds.size < remaining.length) {
+      context.warnings.push(
+        ...resolved.errors.map((error) =>
+          orchestratorError("ORCHESTRATOR_DEPENDENCY_FAILED", error.message, {
+            step: "dependency-graph",
+            capabilityId: error.capabilityId,
+            subsystem: "dependency-graph",
+          }),
+        ),
+      );
+      remaining = remaining.filter((capability) => !dropIds.has(capability.id));
+      resolved = resolveCapabilityDependencies(remaining);
+    }
+  }
 
   if (!resolved.success) {
     return {

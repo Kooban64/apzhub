@@ -54,6 +54,7 @@ export default defineConfig({
       NEXT_PUBLIC_APP_URL: playwrightOrigin,
       BETTER_AUTH_URL: playwrightOrigin,
       NEXT_PUBLIC_E2E_TEST_HOOKS: "true",
+      NEXT_DISABLE_DEV_INDICATOR: "1",
       ...(useProdServer
         ? {
             NODE_ENV: "production",

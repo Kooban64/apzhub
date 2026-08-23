@@ -221,6 +221,10 @@ export type TestManagementRepository = {
     tenantId: string,
     executionId: string,
   ): Promise<import("../domain/types").StrategySnapshot | undefined>;
+  listStrategySnapshots(
+    tenantId: string,
+    executionId: string,
+  ): Promise<readonly import("../domain/types").StrategySnapshot[]>;
   saveExecutionRelation(
     row: import("../domain/types").ExecutionRelation,
   ): Promise<void>;

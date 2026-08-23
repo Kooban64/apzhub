@@ -1,0 +1,41 @@
+manifestSchemaVersion: "1.0"
+id: playwright
+name: Playwright Execution Adapter
+version: "1.0.0"
+kind: integration
+
+metadata:
+  category: quality-execution
+  description: Out-of-process Playwright adapter for APZ Quality Execution Toolchain. Chromium runs on the managed qep-e2e runner, not in Next.js.
+  owner: APZHUB
+  tags:
+    - playwright
+    - managed-runner
+    - qep-e2e
+
+dependencies:
+  platform: []
+
+integration:
+  type: oss-application
+  capabilities:
+    - health
+    - error-translation
+    - diagnostics
+    - browser-execution
+    - screenshots
+    - traces
+    - evidence-publication
+
+health:
+  enabled: true
+
+documentation:
+  userVisible: false
+  engineBranding: hidden
+  supportedEngineVersionMin: "Playwright 1.62.1"
+  adapterImplementation: QXT-007
+
+tests:
+  contract: in-progress
+  integration: planned

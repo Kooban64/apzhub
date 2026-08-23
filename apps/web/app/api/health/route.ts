@@ -104,7 +104,15 @@ export async function GET() {
           registryCount: runtimeDiagnostics.registryCount,
           capabilityCount: runtimeDiagnostics.capabilityCount,
           startupDurationMs: runtimeDiagnostics.startupDurationMs,
-          healthSummary: runtimeDiagnostics.health.summary,
+          healthSummary:
+            runtimeDiagnostics.health.summary ===
+              "Health check has not been executed" &&
+            runtimeDiagnostics.steps.some((step) => !step.success)
+              ? `${runtimeDiagnostics.steps.find((step) => !step.success)?.step}: ${
+                  runtimeDiagnostics.steps.find((step) => !step.success)?.message ??
+                  runtimeDiagnostics.health.summary
+                }`
+              : runtimeDiagnostics.health.summary,
         }
       : undefined,
     commands,

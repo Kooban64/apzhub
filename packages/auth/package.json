@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./callback-url": "./src/callback-url.ts",
     "./server": "./src/server.ts",
     "./session-policy": "./src/session-policy.ts",
     "./session-diagnostics": "./src/session-diagnostics.ts",

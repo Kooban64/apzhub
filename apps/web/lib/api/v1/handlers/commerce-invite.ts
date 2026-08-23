@@ -4,6 +4,8 @@
 
 import type { NextRequest } from "next/server";
 
+import { listPlatformTenants } from "@apzhub/platform-identity/server";
+
 import type { PlatformApiRequestContext } from "../auth/with-platform-api-auth";
 import { PlatformApiHttpError } from "../errors";
 import { jsonDataResponse } from "../response";
@@ -31,14 +33,36 @@ export async function handleGetCommerceProvisionStatus(
   return jsonDataResponse(getCommerceProvisionStatus(organisationId), context.tracing);
 }
 
-export function lookupCommerceInvitePublic(token: string) {
+function isSafeOrganisationName(
+  name: string | undefined,
+  organisationId: string,
+): string | undefined {
+  const trimmed = name?.trim();
+  if (!trimmed) return undefined;
+  if (trimmed === organisationId) return undefined;
+  if (/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(trimmed)) return undefined;
+  return trimmed;
+}
+
+async function organisationNameForInvite(
+  organisationId: string,
+): Promise<string | undefined> {
+  try {
+    const tenants = await listPlatformTenants();
+    const match = tenants.find((row) => row.tenantId === organisationId);
+    return isSafeOrganisationName(match?.name, organisationId);
+  } catch {
+    return undefined;
+  }
+}
+
+export async function lookupCommerceInvitePublic(token: string) {
   const member = getOrgMemberByInviteToken(token);
   if (!member) return null;
+  const organisationName = await organisationNameForInvite(member.organisationId);
   return {
     email: member.email,
-    organisationId: member.organisationId,
-    personaRoleId: member.personaRoleId,
-    displayName: member.displayName,
+    organisationName,
     status: member.status,
   };
 }
@@ -55,13 +79,31 @@ export async function handleAcceptCommerceInvite(
       userId: context.serviceContext.userId,
       email,
     });
-    await switchActiveTenant({
-      userId: context.serviceContext.userId,
-      tenantId: member.organisationId,
-    });
+    try {
+      const { ensureUserTenantMembership } =
+        await import("@apzhub/platform-identity/postgres");
+      await ensureUserTenantMembership({
+        userId: context.serviceContext.userId,
+        tenantId: member.organisationId,
+      });
+    } catch {
+      /* File-ledger invite may reference an organisation not yet in Postgres. */
+    }
+    try {
+      await switchActiveTenant({
+        userId: context.serviceContext.userId,
+        tenantId: member.organisationId,
+      });
+    } catch {
+      /* Invitation is already accepted on the commerce ledger. */
+    }
     return jsonDataResponse(
       {
-        member,
+        member: {
+          membershipId: member.membershipId,
+          status: member.status,
+          email: member.email,
+        },
         nextPath: "/workspace/home",
       },
       context.tracing,

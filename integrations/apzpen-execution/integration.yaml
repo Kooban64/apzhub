@@ -1,0 +1,45 @@
+manifestSchemaVersion: "1.0"
+id: apzpen-execution
+name: APZPEN Execution Adapter
+version: "1.0.0"
+kind: integration
+
+metadata:
+  category: quality-execution
+  description: >-
+    QEP→APZPEN execution provider. Security engines remain owned by APZPEN.
+    Requires explicit target apzpen, bound engagement, approved RoE, pentest
+    entitlement, and apzpen.test. No per-scanner QEP manifests.
+  owner: APZHUB
+  tags:
+    - apzpen
+    - sast
+    - dast
+    - sca
+
+dependencies:
+  modules:
+    - apzpen
+
+integration:
+  type: platform-adapter
+  capabilities:
+    - health
+    - error-translation
+    - diagnostics
+    - engagement-binding
+    - roe-validation
+    - scope-validation
+    - evidence-publication
+
+health:
+  enabled: true
+
+documentation:
+  userVisible: false
+  engineBranding: hidden
+  adapterImplementation: QXT-011
+
+tests:
+  contract: in-progress
+  integration: planned

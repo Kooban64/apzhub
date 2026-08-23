@@ -251,6 +251,12 @@ importers:
       '@apzhub/integration-faraday':
         specifier: workspace:*
         version: link:../../integrations/faraday
+      '@apzhub/integration-github-actions':
+        specifier: workspace:*
+        version: link:../../integrations/github-actions
+      '@apzhub/integration-gitlab-ci':
+        specifier: workspace:*
+        version: link:../../integrations/gitlab-ci
       '@apzhub/integration-greenbone':
         specifier: workspace:*
         version: link:../../integrations/greenbone
@@ -428,6 +434,9 @@ importers:
       '@apzhub/qep-verification':
         specifier: workspace:*
         version: link:../../packages/qep-verification
+      '@apzhub/quality-execution':
+        specifier: workspace:*
+        version: link:../../packages/quality-execution
       '@apzhub/reporting-contracts':
         specifier: workspace:*
         version: link:../../packages/reporting-contracts
@@ -1692,6 +1701,18 @@ importers:
       '@apzhub/qep-types':
         specifier: workspace:*
         version: link:../qep-types
+      drizzle-orm:
+        specifier: '>=0.45.2'
+        version: 0.45.2(@types/pg@8.20.0)(kysely@0.29.2)(pg@8.22.0)
+
+  packages/quality-execution:
+    dependencies:
+      '@apzhub/config':
+        specifier: workspace:*
+        version: link:../config
+      '@apzhub/qep-test-management':
+        specifier: workspace:*
+        version: link:../qep-test-management
       drizzle-orm:
         specifier: '>=0.45.2'
         version: 0.45.2(@types/pg@8.20.0)(kysely@0.29.2)(pg@8.22.0)
@@ -4692,6 +4713,7 @@ packages:
   eslint@9.39.4:
     resolution: {integrity: sha512-XoMjdBOwe/esVgEvLmNsD3IRHkm7fbKIUGvrleloJXUZgDHig2IPWNniv+GwjyJXzuNqVjlr5+4yVUZjycJwfQ==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
+    deprecated: This version is no longer supported. Please see https://eslint.org/version-support for other options.
     hasBin: true
     peerDependencies:
       jiti: '*'

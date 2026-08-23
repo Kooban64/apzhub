@@ -131,6 +131,32 @@ export function composeDeterministicAnalysis(input: {
   };
 }
 
+/** Fail-closed Ask: authorised QEP facts, never a certification decision. */
+export function answerAskFromAnalysis(
+  instruction: string,
+  analysis: DeterministicAnalysis,
+): string {
+  const relevant = analysis.gaps.filter((gap) => gap.count > 0);
+  const askedAboutUnlinkedAc = /acceptance crit/i.test(instruction);
+  const acGap = analysis.gaps.find((gap) => gap.kind === "ac_without_verification");
+  const acLine = askedAboutUnlinkedAc
+    ? (acGap?.summary ?? "0 acceptance criteria have no Test Case verification")
+    : null;
+  const lines = acLine
+    ? [
+        acLine,
+        ...relevant
+          .filter((gap) => gap.kind !== "ac_without_verification")
+          .map((gap) => gap.summary),
+      ]
+    : relevant.map((gap) => gap.summary);
+  const body =
+    lines.length > 0
+      ? lines.join(" ")
+      : "Authorised QEP facts show no deterministic quality gaps for this application.";
+  return `${body} This answer is derived from QEP System of Record facts. It is not a certification decision.`;
+}
+
 export function redactContextForModel(
   context: ComposedAiContext,
 ): Record<string, unknown> {

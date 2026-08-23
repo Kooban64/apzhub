@@ -8,10 +8,9 @@ import { useEffect, useMemo, useState } from "react";
 import { isTimeApiError } from "@/lib/time/errors";
 import { formatElapsedClock } from "@/lib/time/format";
 import { canCreateTimesheets, canManageTimesheets } from "@/lib/time/permissions";
-import { writeLastTimesheetId } from "@/lib/time/preferences";
 import { timeQueryKeys } from "@/lib/time/query-keys";
 import { timeDashboardPath } from "@/lib/time/routes";
-import { createTimesheet, listTimesheets, stopTimesheet } from "@/lib/time/time-api";
+import { listTimesheets, stopTimesheet } from "@/lib/time/time-api";
 import { useTimePermissions } from "@/lib/time/use-time-permissions";
 
 function useLiveElapsed(startedAt: string | undefined, active: boolean): string {
@@ -28,8 +27,8 @@ function useLiveElapsed(startedAt: string | undefined, active: boolean): string 
 }
 
 /**
- * Shell-global running timer (Stream 4 §34–39) — persists across product navigation.
- * Compact chrome; full recording UI remains on Time dashboard.
+ * Compact running timer in the APZHUB top bar.
+ * Idle start/stop chrome belongs on the Time Product, not on every workspace.
  */
 export function GlobalTimeTimer() {
   const permissions = useTimePermissions();
@@ -66,46 +65,22 @@ export function GlobalTimeTimer() {
     },
   });
 
-  const startMutation = useMutation({
-    mutationFn: () =>
-      createTimesheet({
-        description: "Working…",
-        billable: true,
-      }),
-    onSuccess: async (timesheet) => {
-      writeLastTimesheetId(timesheet.id);
-      await queryClient.invalidateQueries({ queryKey: timeQueryKeys.all });
-    },
-  });
-
-  if (!canCreate && !canStop) return null;
+  if (!running || (!canCreate && !canStop)) return null;
 
   return (
     <div
-      className="flex flex-wrap items-center gap-3 border-b border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-sm"
+      className="flex items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-xs"
       data-testid="global-time-timer"
-      aria-label="Global time timer"
+      aria-label="Running timer"
     >
-      <span className="text-xs font-medium tracking-wide text-[var(--color-muted-foreground)] uppercase">
-        Timer
-      </span>
       <span
-        className={`font-mono tabular-nums ${
-          running
-            ? "text-[var(--color-accent)]"
-            : "text-[var(--color-muted-foreground)]"
-        }`}
+        className="font-mono tabular-nums text-[#2563EB]"
         data-testid="global-time-elapsed"
         aria-live="polite"
       >
         {elapsed}
       </span>
-      {running ? (
-        <span className="max-w-[14rem] truncate text-xs text-[var(--color-muted-foreground)]">
-          {running.description || "In progress"}
-        </span>
-      ) : null}
-      {running && canStop ? (
+      {canStop ? (
         <Button
           type="button"
           size="sm"
@@ -113,35 +88,20 @@ export function GlobalTimeTimer() {
           disabled={stopMutation.isPending}
           onClick={() => stopMutation.mutate(running.id)}
           data-testid="global-time-stop"
+          className="h-7 px-2 text-xs"
         >
           Stop
         </Button>
       ) : null}
-      {!running && canCreate ? (
-        <Button
-          type="button"
-          size="sm"
-          disabled={startMutation.isPending}
-          onClick={() => startMutation.mutate()}
-          data-testid="global-time-start"
-        >
-          Start
-        </Button>
-      ) : null}
-      <Link
-        href={timeDashboardPath()}
-        className="ml-auto text-xs text-[var(--color-primary)] underline"
-      >
+      <Link href={timeDashboardPath()} className="text-slate-600 hover:text-slate-950">
         Time
       </Link>
-      {startMutation.isError || stopMutation.isError ? (
-        <p className="w-full text-xs text-[var(--color-destructive)]" role="alert">
-          {isTimeApiError(startMutation.error)
-            ? startMutation.error.message
-            : isTimeApiError(stopMutation.error)
-              ? stopMutation.error.message
-              : "Timer action failed."}
-        </p>
+      {stopMutation.isError ? (
+        <span className="text-[var(--color-destructive)]" role="alert">
+          {isTimeApiError(stopMutation.error)
+            ? stopMutation.error.message
+            : "Could not stop timer."}
+        </span>
       ) : null}
     </div>
   );

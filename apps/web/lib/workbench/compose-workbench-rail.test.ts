@@ -43,7 +43,7 @@ const sampleBar: ActivityBarItem[] = [
 ];
 
 describe("composeWorkbenchRail", () => {
-  it("shows only entitled productivity products — never grey unavailable entries", () => {
+  it("shows only entitled products — never grey unavailable entries", () => {
     const rail = composeWorkbenchRail({
       activityBarItems: sampleBar,
       sidebarItems: [],
@@ -51,14 +51,15 @@ describe("composeWorkbenchRail", () => {
       pathname: "/workspace/home",
     });
 
-    expect(rail.primary.some((i) => i.id === "productivity")).toBe(true);
+    expect(rail.primary.map((i) => i.id)).toEqual(["home", "projects", "time"]);
     expect(rail.productivityProducts.map((p) => p.key)).toEqual(["projects", "time"]);
-    expect(rail.productivityProducts.map((p) => p.key)).not.toContain("support");
+    expect(rail.primary.some((i) => i.id === "support")).toBe(false);
+    expect(rail.primary.some((i) => i.id === "productivity")).toBe(false);
   });
 
   it("omits Quality when user has no QEP assignment", () => {
     const rail = composeWorkbenchRail({
-      activityBarItems: sampleBar.filter((i) => i.id !== "qep"),
+      activityBarItems: sampleBar,
       sidebarItems: [],
       effectiveProducts: ["projects"],
       pathname: "/workspace/home",
@@ -76,33 +77,15 @@ describe("composeWorkbenchRail", () => {
     expect(rail.primary.some((i) => i.id === "quality")).toBe(true);
   });
 
-  it("does not imply product access from Platform Admin alone (empty entitlements)", () => {
+  it("does not imply product access from empty entitlements", () => {
     const rail = composeWorkbenchRail({
       activityBarItems: sampleBar,
       sidebarItems: [],
       effectiveProducts: [],
       pathname: "/workspace/home",
     });
-    expect(rail.primary.some((i) => i.id === "productivity")).toBe(false);
+    expect(rail.primary.map((i) => i.id)).toEqual(["home"]);
     expect(rail.productivityProducts).toEqual([]);
-  });
-
-  it("builds productivity launcher sidebar from effective access with My Work first", () => {
-    const rail = composeWorkbenchRail({
-      activityBarItems: sampleBar,
-      sidebarItems: [],
-      effectiveProducts: ["projects", "knowledge"],
-      pathname: "/workspace/home",
-      activeRailId: "productivity",
-    });
-    expect(rail.mode).toBe("productivity-launcher");
-    expect(rail.sidebarTitle).toBe("PRODUCTIVITY");
-    expect(rail.contextSidebarItems.map((i) => i.label)).toEqual([
-      "My Work",
-      "",
-      "Projects",
-      "Knowledge",
-    ]);
   });
 
   it("uses product context sidebar when inside an entitled product", () => {
@@ -114,38 +97,21 @@ describe("composeWorkbenchRail", () => {
     });
     expect(rail.mode).toBe("product");
     expect(rail.sidebarTitle).toBe("PROJECTS");
+    expect(rail.primary.find((i) => i.id === "projects")?.active).toBe(true);
     expect(rail.contextSidebarItems.map((i) => i.label)).toContain("My Tasks");
-    expect(rail.contextSidebarItems.map((i) => i.label)).toContain("Tasks");
     expect(rail.contextSidebarItems.map((i) => i.id)).not.toContain("legacy");
   });
 
-  it("omits inaccessible products from productivity launcher", () => {
+  it("keeps Home without a second sidebar", () => {
     const rail = composeWorkbenchRail({
       activityBarItems: sampleBar,
       sidebarItems: [],
-      effectiveProducts: ["time"],
+      effectiveProducts: ["projects", "knowledge"],
       pathname: "/workspace/home",
-      activeRailId: "productivity",
     });
-    expect(rail.contextSidebarItems.map((i) => i.label)).toEqual([
-      "My Work",
-      "",
-      "Time",
-    ]);
-    expect(rail.contextSidebarItems.map((i) => i.label)).not.toContain("Projects");
-  });
-
-  it("explicit Productivity rail click forces launcher even on a product path", () => {
-    const rail = composeWorkbenchRail({
-      activityBarItems: sampleBar,
-      sidebarItems: [],
-      effectiveProducts: ["projects", "time"],
-      pathname: "/workspace/projects/tasks",
-      activeRailId: "productivity",
-    });
-    expect(rail.mode).toBe("productivity-launcher");
-    expect(rail.contextSidebarItems.map((i) => i.label)).toContain("My Work");
-    expect(rail.contextSidebarItems.map((i) => i.label)).toContain("Projects");
+    expect(rail.mode).toBe("home");
+    expect(rail.contextSidebarItems).toEqual([]);
+    expect(rail.sections.map((s) => s.id)).toEqual(["home", "work"]);
   });
 
   it("Quality sidebar uses APZQEP Master IA (not flattened catalogue)", () => {
@@ -192,7 +158,7 @@ describe("composeWorkbenchRail", () => {
     );
   });
 
-  it("does not add Platform Admin or Organisation Admin from QEP entitlement", () => {
+  it("does not add Platform Admin from QEP entitlement", () => {
     const rail = composeWorkbenchRail({
       activityBarItems: sampleBar,
       sidebarItems: [],
@@ -202,20 +168,29 @@ describe("composeWorkbenchRail", () => {
     });
     const ids = [...rail.primary, ...rail.footer].map((i) => i.id);
     expect(ids).not.toContain("platform-admin");
-    expect(ids).not.toContain("org-admin");
     expect(ids).toContain("quality");
   });
 
-  it("shows Source rail only when hasSourceAccess", () => {
+  it("shows Organisation in footer only when the user can administer", () => {
     const without = composeWorkbenchRail({
       activityBarItems: sampleBar,
       sidebarItems: [],
-      effectiveProducts: ["qep"],
+      effectiveProducts: ["projects"],
       pathname: "/workspace/home",
-      hasSourceAccess: false,
     });
-    expect(without.primary.some((i) => i.id === "source")).toBe(false);
+    expect(without.footer.some((i) => i.id === "org-admin")).toBe(false);
 
+    const withAdmin = composeWorkbenchRail({
+      activityBarItems: sampleBar,
+      sidebarItems: [],
+      effectiveProducts: ["projects"],
+      pathname: "/workspace/home",
+      canAdministerOrganisation: true,
+    });
+    expect(withAdmin.footer.some((i) => i.id === "org-admin")).toBe(true);
+  });
+
+  it("does not put Source on the APZHUB Hub rail", () => {
     const withAccess = composeWorkbenchRail({
       activityBarItems: sampleBar,
       sidebarItems: [],
@@ -223,7 +198,10 @@ describe("composeWorkbenchRail", () => {
       pathname: "/workspace/home",
       hasSourceAccess: true,
     });
-    expect(withAccess.primary.some((i) => i.id === "source")).toBe(true);
+    expect(withAccess.primary.some((i) => i.id === "source")).toBe(false);
+    expect(
+      withAccess.sections.some((s) => s.items.some((i) => i.id === "source")),
+    ).toBe(false);
   });
 
   it("includes Security rail when pentest is entitled", () => {
@@ -235,7 +213,7 @@ describe("composeWorkbenchRail", () => {
     });
     expect(rail.primary.some((i) => i.id === "security")).toBe(true);
     expect(rail.mode).toBe("security");
-    expect(rail.sidebarTitle).toBe("SECURITY");
+    expect(rail.sidebarTitle).toBe("APZPEN");
     expect(rail.contextSidebarItems.map((i) => i.id)).toContain("pen-overview");
     expect(rail.contextSidebarItems.map((i) => i.id)).toContain("pen-findings");
   });
@@ -250,5 +228,25 @@ describe("composeWorkbenchRail", () => {
       pathname: "/workspace/home",
     });
     expect(rail.primary.some((i) => i.id === "security")).toBe(false);
+  });
+
+  it("does not add a leftover More bucket from legacy activity items", () => {
+    const rail = composeWorkbenchRail({
+      activityBarItems: [
+        ...sampleBar,
+        {
+          id: "mystery-console",
+          label: "Mystery",
+          icon: "ellipsis",
+          active: false,
+          ariaLabel: "Mystery",
+        },
+      ],
+      sidebarItems: [],
+      effectiveProducts: ["projects"],
+      pathname: "/workspace/home",
+    });
+    expect(rail.primary.some((i) => i.id === "more")).toBe(false);
+    expect(rail.primary.some((i) => i.id === "mystery-console")).toBe(false);
   });
 });

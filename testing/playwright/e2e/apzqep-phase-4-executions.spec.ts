@@ -356,7 +356,7 @@ test.describe("APZQEP redesign Phase 4 — Executions", () => {
     await expect(page.getByTestId("qep-execution-table")).toContainText("In Progress", {
       timeout: 30_000,
     });
-    await expect(page.getByTestId("qep-execution-result").first()).toContainText(
+    await expect(page.getByTestId("qep-execution-result-cell").first()).toContainText(
       "Not Run",
     );
     await shot(page, "01-executions-desktop-light.png");

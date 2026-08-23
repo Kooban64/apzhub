@@ -90,7 +90,8 @@ export function QepPhase7CompanionView() {
     queryFn: () => fetchAiCompanion(selectedId!),
   });
   const ask = useMutation({
-    mutationFn: () => askAi({ applicationId: selectedId!, question }),
+    mutationFn: (asked: string) =>
+      askAi({ applicationId: selectedId!, question: asked }),
   });
   const sourceLabel =
     companion.data?.sourceAccess === "authorised" ? "Authorised" : "Not Authorised";
@@ -190,9 +191,10 @@ export function QepPhase7CompanionView() {
                 />
                 <div className="mt-2 flex justify-end">
                   <Button
+                    type="button"
                     data-testid="qep-phase7-ask-submit"
                     disabled={!question.trim() || ask.isPending}
-                    onClick={() => ask.mutate()}
+                    onClick={() => ask.mutate(question)}
                   >
                     Ask AI
                   </Button>
@@ -203,7 +205,10 @@ export function QepPhase7CompanionView() {
                   </p>
                 ) : null}
                 {ask.error ? (
-                  <p className="mt-2 text-sm text-[var(--color-destructive)]">
+                  <p
+                    className="mt-2 text-sm text-[var(--color-destructive)]"
+                    data-testid="qep-phase7-ask-error"
+                  >
                     {(ask.error as Error).message}
                   </p>
                 ) : null}

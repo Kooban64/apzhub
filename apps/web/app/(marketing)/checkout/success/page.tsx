@@ -1,10 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 
 import { ProvisioningProgress } from "@/components/commerce/provisioning-progress";
+import { V3AcquisitionProgress } from "@/components/marketing/v3-landing/v3-acquisition-progress";
+import { v3ProductLabel } from "@/components/marketing/v3-landing/v3-commercial-labels";
 
 function SuccessInner() {
   const searchParams = useSearchParams();
@@ -31,45 +32,60 @@ function SuccessInner() {
   }, []);
 
   return (
-    <div className="mx-auto max-w-lg px-4 py-16 sm:px-8" data-testid="checkout-success">
-      <h1 className="font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight">
-        {partial ? "Workspace ready with partial setup" : "Payment confirmed"}
-      </h1>
-      <p className="mt-3 text-sm text-[var(--color-muted-foreground)]">
-        {partial
-          ? "Some products may still be finishing. You can enter your workspace now — operations has been notified of any remaining steps."
-          : "Your subscription authorisation is confirmed. Products and seats below are ready for setup."}
-      </p>
-      {productKeys.length > 0 ? (
-        <ul className="mt-6 list-inside list-disc text-sm">
-          {productKeys.map((key) => (
-            <li key={key}>{key}</li>
-          ))}
-        </ul>
-      ) : null}
-      <ProvisioningProgress className="mt-8" />
-      <div className="mt-10 flex flex-wrap gap-3">
-        <Link
-          href="/onboarding/welcome"
-          className="rounded-[var(--marketing-radius-control,0.5rem)] bg-[var(--color-primary)] px-5 py-2.5 text-sm font-medium text-[var(--color-primary-foreground)]"
-          data-testid="checkout-continue-setup"
-        >
-          Continue setup
-        </Link>
-        <Link
-          href="/workspace/home"
-          className="rounded-[var(--marketing-radius-control,0.5rem)] border border-[var(--color-border)] px-5 py-2.5 text-sm"
-        >
-          Enter workspace
-        </Link>
-      </div>
+    <div data-testid="checkout-success">
+      <section className="px-4 pt-16 pb-12 sm:px-6 sm:pt-20 lg:px-8 lg:pt-24">
+        <div className="mx-auto max-w-3xl">
+          <V3AcquisitionProgress current="complete" />
+          <p className="mt-8 text-xs font-semibold tracking-[0.2em] text-[var(--v3-primary)] uppercase">
+            Complete
+          </p>
+          <h1 className="mt-4 text-4xl font-bold tracking-tight text-[var(--v3-navy)] sm:text-5xl">
+            {partial
+              ? "Your organisation is ready — some products are still finishing."
+              : "You are ready to continue."}
+          </h1>
+          <p className="mt-6 text-base leading-7 text-[var(--v3-slate-dark)]">
+            {partial
+              ? "Payment was confirmed. Remaining setup is still in progress and will not be shown as complete until it is."
+              : "Payment was confirmed. Continue into APZHUB with the products that are actually active."}
+          </p>
+        </div>
+      </section>
+      <section className="px-4 pb-20 sm:px-6 lg:px-8 lg:pb-24">
+        <div className="v3-card mx-auto max-w-3xl p-8 sm:p-10">
+          {productKeys.length > 0 ? (
+            <ul className="space-y-2 text-sm text-[var(--v3-navy)]">
+              {productKeys.map((key) => (
+                <li key={key}>{v3ProductLabel(key)}</li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-[var(--v3-slate-dark)]">
+              Product access will appear here once provisioning reports it.
+            </p>
+          )}
+          <ProvisioningProgress className="mt-8" />
+          <div className="mt-10 flex flex-wrap gap-3">
+            <a
+              href="/workspace/home"
+              className="v3-landing-btn-primary"
+              data-testid="checkout-continue-setup"
+            >
+              Continue to APZHUB
+            </a>
+            <a href="/onboarding/welcome" className="v3-landing-btn-secondary">
+              Welcome
+            </a>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
 
 export default function CheckoutSuccessPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-sm">Loading…</div>}>
+    <Suspense fallback={<div className="px-4 py-16 text-sm">Loading…</div>}>
       <SuccessInner />
     </Suspense>
   );

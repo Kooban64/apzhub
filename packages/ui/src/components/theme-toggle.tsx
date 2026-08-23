@@ -19,6 +19,7 @@ export function ThemeToggle({ className }: { readonly className?: string }) {
   return (
     <button
       type="button"
+      suppressHydrationWarning
       aria-label={`Switch to ${next} theme`}
       title={`Switch to ${next} theme`}
       className={cn(

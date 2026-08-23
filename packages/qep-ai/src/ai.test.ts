@@ -4,6 +4,7 @@ import { createQepAiRegistry } from "./compose";
 import {
   assertContextSafeForModel,
   composeDeterministicAnalysis,
+  answerAskFromAnalysis,
   hasSourceRead,
   redactContextForModel,
 } from "./domain/policy";
@@ -313,6 +314,12 @@ describe("APZQEP Phase 7 AI domain", () => {
     expect(
       analysis.gaps.find((row) => row.kind === "ac_without_verification")?.count,
     ).toBe(2);
+    expect(
+      answerAskFromAnalysis(
+        "Are there acceptance criteria without linked test cases?",
+        analysis,
+      ),
+    ).toMatch(/2 acceptance criteria have no Test Case verification/i);
   });
 
   it("rejects does not invoke a destination writer", async () => {

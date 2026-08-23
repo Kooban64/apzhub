@@ -139,7 +139,7 @@ export function SupportWorkspaceRouter({
       productLabel="APZ Support"
       loading={
         <PageShell title="APZ Support" breadcrumbs={["APZ Support"]}>
-          <LoadingState label="Checking product access…" />
+          <LoadingState />
         </PageShell>
       }
     >

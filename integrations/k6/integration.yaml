@@ -1,0 +1,40 @@
+manifestSchemaVersion: "1.0"
+id: k6
+name: k6 Execution Adapter
+version: "1.0.0"
+kind: integration
+
+metadata:
+  category: quality-execution
+  description: Out-of-process k6 adapter on the managed qep-perf runner. JMeter is not a v1 provider.
+  owner: APZHUB
+  tags:
+    - k6
+    - managed-runner
+    - qep-perf
+
+dependencies:
+  platform: []
+
+integration:
+  type: oss-application
+  capabilities:
+    - health
+    - error-translation
+    - diagnostics
+    - performance-execution
+    - thresholds
+    - evidence-publication
+
+health:
+  enabled: true
+
+documentation:
+  userVisible: false
+  engineBranding: hidden
+  supportedEngineVersionMin: "k6 2.1.0"
+  adapterImplementation: QXT-010
+
+tests:
+  contract: in-progress
+  integration: planned

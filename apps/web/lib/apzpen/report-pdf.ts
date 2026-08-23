@@ -11,6 +11,10 @@ import { join } from "node:path";
 import type { ReportPack } from "./reports";
 
 import type { EnvVars } from "@/lib/env-vars";
+import { resolveTypstBinary } from "@/lib/shared/typst-binary";
+
+export { resolveTypstBinary };
+
 export type ApzpenPdfResult =
   | {
       readonly ok: true;
@@ -63,14 +67,6 @@ export function resolveApzpenTypstTemplatePath(): string {
   );
   if (existsSync(fromCwd)) return fromCwd;
   return join(process.cwd(), "lib/apzpen/report-templates/assurance-pack.typ");
-}
-
-export function resolveTypstBinary(env: EnvVars = process.env): string | undefined {
-  const configured = env.APZHUB_TYPST_BIN?.trim();
-  if (configured && existsSync(configured)) return configured;
-  const local = join(process.cwd(), "tooling/bin/typst");
-  if (existsSync(local)) return local;
-  return undefined;
 }
 
 /** Convert markdown-ish body into Typst paragraphs/bullets (best-effort). */

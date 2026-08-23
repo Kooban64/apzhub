@@ -19,11 +19,11 @@ import {
   suspendOrganisationMember,
 } from "@/lib/iam/identity-lifecycle";
 import type { ProductKey } from "@/lib/commercial/catalogue";
+import { listUserProductGrants } from "@/lib/commercial/product-access";
 import {
-  listOrgProductSubscriptions,
-  listUserProductGrants,
-  setUserProductGrants,
-} from "@/lib/commercial/product-access";
+  listOrgProductSubscriptionsDurable,
+  setUserProductGrantsDurable,
+} from "@/lib/commercial/product-access-durable";
 import { getOrgMember } from "@/lib/iam/org-member-store";
 import { applyProvisionOverlays } from "@/lib/iam/provision-overlays";
 
@@ -172,14 +172,16 @@ export async function handleInviteIamMember(
       displayName: body.displayName,
     });
     const orgProducts = new Set(
-      listOrgProductSubscriptions(organisationId).map((s) => s.productKey),
+      (await listOrgProductSubscriptionsDurable(organisationId)).map(
+        (s) => s.productKey,
+      ),
     );
     const requested = (body.productKeys ?? []).filter((key): key is ProductKey =>
       orgProducts.has(key as ProductKey),
     );
     const grants =
       requested.length > 0
-        ? setUserProductGrants({
+        ? await setUserProductGrantsDurable({
             organisationId,
             userId: member.userId,
             productKeys: requested,
@@ -229,12 +231,12 @@ export async function handleSetIamMemberProductGrants(
     });
   }
   const orgProducts = new Set(
-    listOrgProductSubscriptions(organisationId).map((s) => s.productKey),
+    (await listOrgProductSubscriptionsDurable(organisationId)).map((s) => s.productKey),
   );
   const productKeys = (body.productKeys ?? []).filter((key): key is ProductKey =>
     orgProducts.has(key as ProductKey),
   );
-  const grants = setUserProductGrants({
+  const grants = await setUserProductGrantsDurable({
     organisationId,
     userId: member.userId,
     productKeys,

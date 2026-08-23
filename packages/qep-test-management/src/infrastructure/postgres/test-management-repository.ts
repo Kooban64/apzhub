@@ -1190,15 +1190,27 @@ export function createPostgresTestManagementRepository(
     },
 
     async listPresentedExecutions(filter) {
+      const formalConditions = [eq(qepTestExecution.tenantId, filter.tenantId)];
+      const sessionConditions = [eq(qepExecutionSession.tenantId, filter.tenantId)];
+      if (filter.applicationId && !filter.includeUnbound) {
+        formalConditions.push(eq(qepTestExecution.applicationId, filter.applicationId));
+        sessionConditions.push(
+          eq(qepExecutionSession.applicationId, filter.applicationId),
+        );
+      }
       const [formal, sessions] = await Promise.all([
         exec()
           .select()
           .from(qepTestExecution)
-          .where(eq(qepTestExecution.tenantId, filter.tenantId)),
+          .where(and(...formalConditions))
+          .orderBy(desc(qepTestExecution.updatedAt))
+          .limit(100),
         exec()
           .select()
           .from(qepExecutionSession)
-          .where(eq(qepExecutionSession.tenantId, filter.tenantId)),
+          .where(and(...sessionConditions))
+          .orderBy(desc(qepExecutionSession.updatedAt))
+          .limit(100),
       ]);
       const presented = await enrichPresented(
         db,
@@ -1294,15 +1306,19 @@ export function createPostgresTestManagementRepository(
     },
 
     async saveStrategySnapshot(row) {
+      const filters = [
+        eq(qepExecutionStrategySnapshot.tenantId, row.tenantId),
+        eq(qepExecutionStrategySnapshot.executionId, row.executionId),
+      ];
+      if (row.strategyGroupId) {
+        filters.push(
+          eq(qepExecutionStrategySnapshot.strategyGroupId, row.strategyGroupId),
+        );
+      }
       const existing = await exec()
         .select({ id: qepExecutionStrategySnapshot.id })
         .from(qepExecutionStrategySnapshot)
-        .where(
-          and(
-            eq(qepExecutionStrategySnapshot.tenantId, row.tenantId),
-            eq(qepExecutionStrategySnapshot.executionId, row.executionId),
-          ),
-        )
+        .where(and(...filters))
         .limit(1);
       if (existing[0]) return;
       await exec()
@@ -1330,7 +1346,12 @@ export function createPostgresTestManagementRepository(
     },
 
     async getStrategySnapshot(tenantId, executionId) {
-      const [row] = await exec()
+      const rows = await this.listStrategySnapshots(tenantId, executionId);
+      return rows[0];
+    },
+
+    async listStrategySnapshots(tenantId, executionId) {
+      const rows = await exec()
         .select()
         .from(qepExecutionStrategySnapshot)
         .where(
@@ -1338,10 +1359,8 @@ export function createPostgresTestManagementRepository(
             eq(qepExecutionStrategySnapshot.tenantId, tenantId),
             eq(qepExecutionStrategySnapshot.executionId, executionId),
           ),
-        )
-        .limit(1);
-      if (!row) return undefined;
-      return {
+        );
+      return rows.map((row) => ({
         id: row.id,
         tenantId: row.tenantId,
         executionId: row.executionId,
@@ -1370,7 +1389,7 @@ export function createPostgresTestManagementRepository(
         ...(row.assetRef ? { assetRef: row.assetRef } : {}),
         ...(row.testDataRef ? { testDataRef: row.testDataRef } : {}),
         createdAt: row.createdAt.toISOString(),
-      };
+      }));
     },
 
     async saveExecutionRelation(row) {

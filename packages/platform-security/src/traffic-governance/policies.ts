@@ -4,7 +4,8 @@ export const CANONICAL_TRAFFIC_POLICIES: readonly TrafficPolicyDefinition[] = [
   {
     id: "auth-sensitive",
     service: "auth",
-    endpointPattern: /^\/api\/auth\/(sign-in|sign-up|forget-password|reset-password)/,
+    endpointPattern:
+      /^\/api\/auth\/(sign-in|sign-up|forget-password|request-password-reset|reset-password|send-verification-email)/,
     description: "Authentication mutation endpoints",
     limits: { requestsPerMinute: 30, burstMultiplier: 1.5, burstWindowSeconds: 10 },
     dimensions: ["ip", "endpoint"],

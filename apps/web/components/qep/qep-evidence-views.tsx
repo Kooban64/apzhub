@@ -201,15 +201,9 @@ function EvidenceExplorerTable({
       rows={items.map((row) => ({
         id: row.id,
         href: QEP_EVIDENCE_ROUTES.detail(row.id),
+        testId: `qep-evidence-row-${row.id}`,
         cells: [
-          <Link
-            key={`${row.id}-title`}
-            className="font-medium text-[var(--color-primary)] underline"
-            href={QEP_EVIDENCE_ROUTES.detail(row.id)}
-            data-testid={`qep-evidence-row-${row.id}`}
-          >
-            {row.title ?? row.id}
-          </Link>,
+          row.title ?? row.id,
           <QepStatusBadge key={`${row.id}-status`} status={row.status} />,
           row.classification ?? "—",
           row.sourceKind,

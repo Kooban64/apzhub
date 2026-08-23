@@ -1,0 +1,37 @@
+{
+  "visited": [
+    "overview",
+    "my-work",
+    "applications",
+    "requirements",
+    "test-cases",
+    "test-suites",
+    "test-plans",
+    "executions",
+    "manual-execution",
+    "automation",
+    "exploratory",
+    "ui-ux-plans",
+    "defects",
+    "evidence",
+    "traceability",
+    "coverage",
+    "quality-risk",
+    "quality-gates",
+    "builds-ci",
+    "source",
+    "readiness",
+    "certification",
+    "ai-companion",
+    "ai-generate",
+    "ai-review",
+    "ai-analysis",
+    "quality-intelligence",
+    "reports",
+    "settings",
+    "integrations"
+  ],
+  "failures": [
+    "audit (/workspace/qep/audit): page.waitForFunction: Test timeout of 1200000ms exceeded."
+  ]
+}

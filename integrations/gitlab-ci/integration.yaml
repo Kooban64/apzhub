@@ -6,7 +6,7 @@ kind: integration
 
 metadata:
   category: integrations
-  description: Read-only GitLab CI reference adapter for APZ TCMS CI/CD. Not user-facing.
+  description: GitLab CI adapter for APZ CI execution. Supports Plan-originated pipeline variables with Plan/Application/Execution correlation (QXT-012).
   owner: APZHUB
   tags:
     - gitlab-ci
@@ -32,7 +32,8 @@ integration:
     - artifacts
     - logs-metadata
     - approvals
-    - summary
+    - plan-dispatch
+    - pipeline-trigger
 
 health:
   enabled: true

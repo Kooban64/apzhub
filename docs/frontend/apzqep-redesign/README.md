@@ -85,3 +85,5 @@ Owner presentation authority for replacing APZQEP user-facing UI/UX. Domain/back
 | [visuals/phase-7/](./visuals/phase-7/)                                                                                       | Phase 7 Owner visual authority                                               |
 
 **Current gate:** Redesign programme **COMPLETE**. Phases 1–7 **CLOSED · ACCEPTED · FROZEN**. Phase 8 **NOT REQUIRED**. Product state **OPERATIONAL LEARNING**.
+
+The Quality Execution Toolchain underneath APZQEP is separately **CLOSED · ACCEPTED · FROZEN** — see [V1 CLOSURE](../../platform/quality-execution/APZ-QUALITY-EXECUTION-TOOLCHAIN-V1-CLOSURE.md).

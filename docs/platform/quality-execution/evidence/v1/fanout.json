@@ -1,0 +1,19 @@
+{
+  "correlationId": "corr_live_fanout",
+  "dispatches": [
+    {
+      "capability": "api_verification",
+      "engine": "newman",
+      "engineVersion": "postman/newman:6-alpine",
+      "dispatchStatus": "completed",
+      "qualityResult": "pass"
+    },
+    {
+      "capability": "performance",
+      "engine": "k6",
+      "engineVersion": "grafana/k6:2.1.0",
+      "dispatchStatus": "completed",
+      "qualityResult": "pass"
+    }
+  ]
+}

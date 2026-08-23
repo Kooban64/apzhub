@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type {
   EnvironmentCategory,
   QepApplicationEnvironment,
@@ -24,6 +24,7 @@ import {
   type ApplicationRepositoryRow,
 } from "@/lib/qep/qep-applications-api";
 import { useWorkbenchInspector } from "@/lib/workbench/workbench-inspector";
+import { useQepApplicationContext } from "@/lib/qep/qep-application-context";
 import { QepErrorState, QepLoadingState } from "./qep-ui";
 
 type TabId =
@@ -65,8 +66,12 @@ export function QepApplicationDetailView({
   readonly applicationId: string;
 }) {
   const inspector = useWorkbenchInspector();
+  const { selectApplication } = useQepApplicationContext();
   const client = useQueryClient();
   const [tab, setTab] = useState<TabId>("overview");
+  useEffect(() => {
+    selectApplication(applicationId);
+  }, [applicationId, selectApplication]);
   const detailQ = useQuery({
     queryKey: ["qep-application", applicationId],
     queryFn: () => getApplication(applicationId),
@@ -84,7 +89,7 @@ export function QepApplicationDetailView({
   const targetsQ = useQuery({
     queryKey: ["qep-application", applicationId, "targets"],
     queryFn: () => listApplicationExecutionTargets(applicationId),
-    enabled: tab === "targets" || tab === "overview",
+    enabled: tab === "targets" || tab === "overview" || tab === "environments",
   });
   const qualityQ = useQuery({
     queryKey: [
@@ -401,6 +406,7 @@ export function QepApplicationDetailView({
         <EnvironmentsPane
           applicationId={applicationId}
           items={envsQ.data?.items ?? []}
+          targets={targetsQ.data?.items ?? []}
           onSelect={selectEnvironment}
         />
       ) : null}
@@ -521,19 +527,28 @@ function RepositoriesPane({
 function EnvironmentsPane({
   applicationId,
   items,
+  targets,
   onSelect,
 }: {
   readonly applicationId: string;
   readonly items: readonly QepApplicationEnvironment[];
+  readonly targets: readonly QepApplicationExecutionTarget[];
   readonly onSelect: (row: QepApplicationEnvironment) => void;
 }) {
   const client = useQueryClient();
   const [name, setName] = useState("");
   const [category, setCategory] = useState<EnvironmentCategory>("test");
+  const [baseUrl, setBaseUrl] = useState("");
   const create = useMutation({
-    mutationFn: () => createApplicationEnvironment(applicationId, { name, category }),
+    mutationFn: () =>
+      createApplicationEnvironment(applicationId, {
+        name,
+        category,
+        ...(baseUrl.trim() ? { baseUrl: baseUrl.trim() } : {}),
+      }),
     onSuccess: () => {
       setName("");
+      setBaseUrl("");
       void client.invalidateQueries({
         queryKey: ["qep-application", applicationId, "envs"],
       });
@@ -554,11 +569,20 @@ function EnvironmentsPane({
           onChange={(event) => setName(event.target.value)}
           placeholder="Environment name"
           className="h-9 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-xs"
+          data-testid="qep-environment-name"
+        />
+        <input
+          value={baseUrl}
+          onChange={(event) => setBaseUrl(event.target.value)}
+          placeholder="Base URL (https://…)"
+          className="h-9 min-w-[12rem] rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-xs"
+          data-testid="qep-environment-base-url"
         />
         <select
           value={category}
           onChange={(event) => setCategory(event.target.value as EnvironmentCategory)}
           className="h-9 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-2 text-xs"
+          data-testid="qep-environment-category"
         >
           <option value="development">Development</option>
           <option value="test">Test / QA</option>
@@ -569,6 +593,7 @@ function EnvironmentsPane({
         <button
           type="submit"
           className="h-9 rounded-md bg-[var(--color-primary)] px-3 text-xs font-medium text-[var(--color-primary-foreground)]"
+          data-testid="qep-environment-add"
         >
           + Environment
         </button>
@@ -600,7 +625,12 @@ function EnvironmentsPane({
                 >
                   <td className="px-3 py-2.5">{row.name}</td>
                   <td className="px-3 py-2.5 capitalize">{row.category}</td>
-                  <td className="px-3 py-2.5">Not configured</td>
+                  <td className="px-3 py-2.5">
+                    {targets
+                      .filter((target) => target.environmentId === row.id)
+                      .map((target) => target.name)
+                      .join(", ") || "—"}
+                  </td>
                   <td className="px-3 py-2.5 capitalize">{row.status}</td>
                 </tr>
               ))
@@ -625,7 +655,7 @@ function TargetsPane({
 }) {
   const client = useQueryClient();
   const [name, setName] = useState("");
-  const [targetType, setTargetType] = useState("remote_host");
+  const [targetType, setTargetType] = useState("managed_runner");
   const [environmentId, setEnvironmentId] = useState("");
   const [host, setHost] = useState("");
   const [credentialRef, setCredentialRef] = useState("");
@@ -634,8 +664,15 @@ function TargetsPane({
       createApplicationExecutionTarget(applicationId, {
         name,
         targetType,
-        environmentId: environmentId || undefined,
-        status: host || credentialRef ? "configured" : "not_configured",
+        ...(environmentId || environments[0]?.id
+          ? { environmentId: environmentId || environments[0]!.id }
+          : {}),
+        status:
+          targetType === "remote_host"
+            ? host || credentialRef
+              ? "configured"
+              : "not_configured"
+            : "configured",
         config:
           targetType === "remote_host"
             ? {
@@ -669,15 +706,18 @@ function TargetsPane({
           onChange={(event) => setName(event.target.value)}
           placeholder="Target name"
           className="h-9 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-xs"
+          data-testid="qep-target-name"
         />
         <select
           value={targetType}
           onChange={(event) => setTargetType(event.target.value)}
           className="h-9 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-2 text-xs"
+          data-testid="qep-target-type"
         >
           <option value="ci_pipeline">CI / Pipeline</option>
           <option value="managed_runner">Managed Runner</option>
-          <option value="remote_host">Remote Host</option>
+          <option value="apzpen">APZPEN</option>
+          <option value="remote_host">Remote Host (config only)</option>
         </select>
         <select
           value={environmentId}
@@ -711,6 +751,7 @@ function TargetsPane({
         <button
           type="submit"
           className="h-9 rounded-md bg-[var(--color-primary)] px-3 text-xs font-medium text-[var(--color-primary-foreground)]"
+          data-testid="qep-target-add"
         >
           + Execution Target
         </button>

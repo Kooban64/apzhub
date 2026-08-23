@@ -305,6 +305,10 @@ export {
   qepTestExecutionAutomationLink,
 } from "./qep-test-management-schema";
 export {
+  qepQualityExecutionSchema,
+  qepQualityExecutionDispatch,
+} from "./qep-quality-execution-schema";
+export {
   qepExperienceSchema,
   qepExploratorySession,
   qepExploratoryArea,

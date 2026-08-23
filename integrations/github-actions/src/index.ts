@@ -140,6 +140,11 @@ export { mapGitHubActionsStatus } from "./mappers/status-mapper";
 
 export { createGitHubActionsPipelineResultAdapter } from "./pipeline-result-adapter";
 
+export {
+  buildPlanWorkflowDispatchInputs,
+  type PlanCiDispatchIdentity,
+} from "./plan-dispatch";
+
 export type {
   CanonicalPipelineResult,
   PipelineResult,

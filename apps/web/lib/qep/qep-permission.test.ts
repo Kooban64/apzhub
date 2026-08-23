@@ -39,6 +39,30 @@ describe("canShowQepNavItem", () => {
     ).toBe(false);
   });
 
+  it("shows reader destinations when entitled but the list has no QEP reader keys", () => {
+    expect(
+      canShowQepNavItem({
+        entitled: true,
+        permissions: ["projects.view", "time.view", "qep.operator.manage"],
+        required: "qep.home.read",
+      }),
+    ).toBe(true);
+    expect(
+      canShowQepNavItem({
+        entitled: true,
+        permissions: ["projects.view", "time.view"],
+        required: "qep.portfolio.read",
+      }),
+    ).toBe(true);
+    expect(
+      canShowQepNavItem({
+        entitled: true,
+        permissions: ["projects.view"],
+        required: "source.read",
+      }),
+    ).toBe(false);
+  });
+
   it("shows Phase 5 reader destinations when the granted list is truncated", () => {
     const truncated = Array.from({ length: 80 }, (_, index) => `qep.filler.${index}`);
     expect(

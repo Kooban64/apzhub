@@ -516,15 +516,14 @@ export function createPostgresTestExecutionRepository(
       }
 
       const offset = query.offset ?? 0;
-      const limitClause = db
+      const limit = query.limit ?? 50;
+      const rows = await db
         .select()
         .from(qepTestExecution)
         .where(and(...conditions))
         .orderBy(desc(qepTestExecution.updatedAt))
-        .offset(offset);
-      const rows = query.limit
-        ? await limitClause.limit(query.limit)
-        : await limitClause;
+        .offset(offset)
+        .limit(limit);
 
       const results: StoredTestExecution[] = [];
       for (const row of rows) {

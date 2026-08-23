@@ -41,7 +41,7 @@ test.describe("User Workbench Slice 1 — Global Shell", () => {
     await expect(page.getByTestId("workbench-activity-rail")).toBeVisible();
     await expect(page.getByTestId("workbench-header")).toBeVisible();
     await expect(
-      page.getByTestId("workbench-main-workspace").getByTestId("role-home-dashboard"),
+      page.getByTestId("workbench-main-workspace").getByTestId("apzhub-hub-home"),
     ).toBeVisible({
       timeout: 90_000,
     });
@@ -208,9 +208,12 @@ test.describe("User Workbench Slice 1 — Global Shell", () => {
     ];
     const hasAnyPrd = prdKeys.some((k) => keys.has(k));
     if (hasAnyPrd) {
-      await expect(page.getByTestId("workbench-rail-productivity")).toBeVisible();
+      const first = prdKeys.find((k) => keys.has(k));
+      if (first) {
+        await expect(page.getByTestId(`workbench-rail-${first}`)).toBeVisible();
+      }
     } else {
-      await expect(page.getByTestId("workbench-rail-productivity")).toHaveCount(0);
+      await expect(page.getByTestId("workbench-rail-projects")).toHaveCount(0);
     }
   });
 

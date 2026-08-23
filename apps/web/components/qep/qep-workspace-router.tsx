@@ -127,8 +127,8 @@ export function QepWorkspaceRouter() {
 
   if (productAccess === null) {
     return (
-      <div className="p-6 text-sm text-[var(--color-muted-foreground)]">
-        Checking product access…
+      <div className="p-6" role="status" aria-label="Loading">
+        <div className="h-24 animate-pulse rounded-lg bg-slate-100" />
       </div>
     );
   }
@@ -296,9 +296,9 @@ export function QepWorkspaceRouter() {
 
   if (isQepTestSpecificationsRoute(pathname)) {
     const id = parseQepTestSpecificationRouteId(pathname);
-    if (id) return <QepPhase3TestCaseDesignerView testCaseId={id} />;
+    if (id) return <QepPhase3TestCaseDesignerView key={id} testCaseId={id} />;
     if (isQepTestSpecificationsNewRoute(pathname)) {
-      return <QepPhase3TestCaseDesignerView />;
+      return <QepPhase3TestCaseDesignerView key="new" />;
     }
     if (
       isQepTestSpecificationsExplorerRoute(pathname) ||

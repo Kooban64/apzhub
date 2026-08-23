@@ -1,0 +1,20 @@
+{
+  "name": "@apzhub/quality-execution",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "APZ Quality Execution Toolchain — orchestrator, resolver, adapters. Not a customer Execution SoR.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint src/",
+    "test": "cd ../.. && vitest run --config vitest.config.ts packages/quality-execution"
+  },
+  "dependencies": {
+    "@apzhub/config": "workspace:*",
+    "@apzhub/qep-test-management": "workspace:*",
+    "drizzle-orm": "^0.45.2"
+  }
+}

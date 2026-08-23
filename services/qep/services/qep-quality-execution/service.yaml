@@ -1,0 +1,50 @@
+manifestSchemaVersion: "1.0"
+id: qep-quality-execution
+name: Quality Execution Orchestrator
+version: "1.0.0"
+kind: service
+
+metadata:
+  category: quality-engineering
+  description: >-
+    Thin APZ Quality Execution Toolchain orchestrator. Resolves Test Plan
+    strategy groups to managed QA runners, CI, or APZPEN. Customer historical
+    authority remains existing QEP Test Execution. Not Phase 8. Not a third
+    Execution SoR.
+  product: apzqep
+  programme: APZ-QUALITY-EXECUTION-TOOLCHAIN-V1
+  contractPackage: "@apzhub/quality-execution"
+  contractVersion: "1.0.0"
+  owner: APZHUB
+  tags:
+    - qep
+    - quality-execution
+    - orchestrator
+
+dependencies:
+  platform:
+    - qep-execution
+    - qep-evidence
+    - qep-application
+  integrations:
+    - playwright
+    - newman
+    - axe
+    - k6
+    - apzpen-execution
+    - github-actions
+    - gitlab-ci
+
+service:
+  category: orchestration
+  status: active
+  ownsBusinessLogic: true
+  publishesEvents: true
+
+capabilities:
+  - id: startPlan
+    description: Fan-out Plan strategy groups onto existing QEP Test Execution
+  - id: ingestCallback
+    description: Idempotent provider result ingest with tenant/application isolation
+  - id: resolveCapability
+    description: Explicit capability + target resolver (no implied PEN routing)

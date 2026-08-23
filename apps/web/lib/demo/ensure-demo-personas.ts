@@ -2,7 +2,8 @@
  * Ensure Better Auth demo users exist + Postgres authorization role assignments.
  */
 
-import { ensureCredentialUser } from "@apzhub/config";
+import { ensureCredentialUser, getDb, user } from "@apzhub/config/db";
+import { eq } from "drizzle-orm";
 import {
   ensurePlatformTenantRow,
   seedDefaultAuthorizationRows,
@@ -20,6 +21,10 @@ import {
   setUserProductGrants,
   startPlanProductSubscriptions,
 } from "@/lib/commercial/product-access";
+import {
+  ensureOrgProductSubscriptionsDurable,
+  setUserProductGrantsDurable,
+} from "@/lib/commercial/product-access-durable";
 import type { ProductKey } from "@/lib/commercial/catalogue";
 import {
   ensureApzorOrdinarySubscriptions,
@@ -45,7 +50,18 @@ async function ensureDemoTenants(): Promise<void> {
   });
 }
 
+async function existingUserId(email: string): Promise<string | undefined> {
+  const rows = await getDb()
+    .select({ id: user.id })
+    .from(user)
+    .where(eq(user.email, email.trim().toLowerCase()))
+    .limit(1);
+  return rows[0]?.id;
+}
+
 async function ensureAuthUser(persona: DemoPersona): Promise<string> {
+  const existing = await existingUserId(persona.email);
+  if (existing) return existing;
   const passwordHash = await hashPassword(persona.password);
   const result = await ensureCredentialUser({
     email: persona.email,
@@ -95,7 +111,7 @@ async function assignPersonaRoles(userId: string, persona: DemoPersona): Promise
   });
 }
 
-function seedProductAccess(persona: DemoPersona, userId: string): void {
+async function seedProductAccess(persona: DemoPersona, userId: string): Promise<void> {
   if (
     persona.kind !== "org_admin" &&
     persona.kind !== "org_member" &&
@@ -112,7 +128,6 @@ function seedProductAccess(persona: DemoPersona, userId: string): void {
       status: "active",
       grantUserId: persona.kind === "org_member" ? undefined : userId,
     });
-    // SPR-APZPRD-002-A — merge Projects (and pentest for admins) onto plan grants.
     const productKeys = new Set<ProductKey>([
       "qep",
       "projects",
@@ -129,12 +144,54 @@ function seedProductAccess(persona: DemoPersona, userId: string): void {
       userId,
       productKeys: [...productKeys],
     });
+    await ensureOrgProductSubscriptionsDurable({
+      organisationId: persona.tenantId,
+      productKeys: [...productKeys],
+    });
+    await setUserProductGrantsDurable({
+      organisationId: persona.tenantId,
+      userId,
+      productKeys: [...productKeys],
+    });
   } catch {
     /* ignore seed races */
   }
 }
 
+let demoPersonaSeed:
+  | Promise<{
+      readonly ok: boolean;
+      readonly seeded: number;
+      readonly disabled?: boolean;
+    }>
+  | undefined;
+
+export async function refreshDemoPersonaAccess(personaId: string): Promise<void> {
+  const persona = DEMO_PERSONAS.find((item) => item.id === personaId);
+  if (!persona) return;
+  const userId = await existingUserId(persona.email);
+  if (!userId) return;
+  await seedProductAccess(persona, userId);
+}
+
 export async function ensureDemoPersonasSeeded(): Promise<{
+  readonly ok: boolean;
+  readonly seeded: number;
+  readonly disabled?: boolean;
+}> {
+  if (!isDemoPersonasEnabled()) {
+    return { ok: false, seeded: 0, disabled: true };
+  }
+  if (!demoPersonaSeed) {
+    demoPersonaSeed = seedDemoPersonas().catch((error: unknown) => {
+      demoPersonaSeed = undefined;
+      throw error;
+    });
+  }
+  return demoPersonaSeed;
+}
+
+async function seedDemoPersonas(): Promise<{
   readonly ok: boolean;
   readonly seeded: number;
   readonly disabled?: boolean;
@@ -223,8 +280,18 @@ export async function ensureDemoPersonasSeeded(): Promise<{
   let seeded = 0;
   for (const persona of DEMO_PERSONAS) {
     const userId = await ensureAuthUser(persona);
+    try {
+      const { ensureUserTenantMembership } =
+        await import("@apzhub/platform-identity/postgres");
+      await ensureUserTenantMembership({
+        userId,
+        tenantId: persona.tenantId,
+      });
+    } catch {
+      /* identity table may be unavailable in some test profiles */
+    }
     await assignPersonaRoles(userId, persona);
-    seedProductAccess(persona, userId);
+    await seedProductAccess(persona, userId);
     seeded += 1;
   }
 
@@ -235,16 +302,18 @@ export async function ensureDemoPersonasSeeded(): Promise<{
       email: "dev@apzhub.local",
       name: "Dev Super Admin",
     };
-    const passwordHash = await hashPassword("DevPassword123!");
-    const { userId } = await ensureCredentialUser({
-      email: classic.email,
-      name: classic.name,
-      passwordHash,
-      activeTenantId: classic.tenantId,
-      emailVerified: true,
-    });
+    const existing = await existingUserId(classic.email);
+    const { userId } = existing
+      ? { userId: existing }
+      : await ensureCredentialUser({
+          email: classic.email,
+          name: classic.name,
+          passwordHash: await hashPassword("DevPassword123!"),
+          activeTenantId: classic.tenantId,
+          emailVerified: true,
+        });
     await assignPersonaRoles(userId, classic);
-    seedProductAccess(classic, userId);
+    await seedProductAccess(classic, userId);
   } catch {
     /* optional */
   }

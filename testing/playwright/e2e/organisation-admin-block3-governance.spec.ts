@@ -48,11 +48,13 @@ test.describe("Organisation Admin block 3 — Governance & Organisation", () => 
       timeout: 90_000,
     });
 
-    for (const id of BLOCK3) {
-      await expect(page.getByTestId(`organisation-admin-nav-${id}`)).toHaveAttribute(
-        "data-implemented",
-        "true",
-      );
+    await expect(page.getByTestId("organisation-admin-nav-overview")).toBeVisible();
+    await expect(page.getByTestId("organisation-admin-nav-people")).toBeVisible();
+    await expect(page.getByTestId("organisation-admin-nav-access")).toBeVisible();
+    await expect(page.getByTestId("organisation-admin-nav-subscription")).toBeVisible();
+    await expect(page.getByTestId("organisation-admin-nav-audit")).toBeVisible();
+    for (const id of BLOCK3.filter((id) => id !== "audit")) {
+      await expect(page.getByTestId(`organisation-admin-nav-${id}`)).toHaveCount(0);
     }
 
     // Final Tenant Admin walk (Block 1–3)

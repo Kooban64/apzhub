@@ -61,7 +61,7 @@ export default async function MarketplacePackageDetailPage({ params }: PageProps
 
       {available ? (
         <Link
-          href={buildPathWithCart("/build", cart)}
+          href={buildPathWithCart("/selection", cart)}
           className="mt-8 inline-block rounded-md bg-[var(--color-primary)] px-5 py-2.5 text-sm font-medium text-[var(--color-primary-foreground)]"
           data-testid="marketplace-continue-build"
         >

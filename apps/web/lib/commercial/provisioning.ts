@@ -124,6 +124,25 @@ export function applySubscriptionChanged(
     }
   }
 
+  void import("@/lib/commercial/product-access-durable").then(async (durable) => {
+    await durable.ensureOrgProductSubscriptionsDurable({
+      organisationId: event.organisationId,
+      productKeys: subscribed,
+      planId,
+    });
+    for (const userId of userIds) {
+      const keys = listUserProductGrants({
+        organisationId: event.organisationId,
+        userId,
+      }).map((g) => g.productKey);
+      await durable.setUserProductGrantsDurable({
+        organisationId: event.organisationId,
+        userId,
+        productKeys: keys,
+      });
+    }
+  });
+
   const moduleIds = [
     ...new Set(
       [...activeSubscribed].flatMap((key) => getProduct(key)?.moduleIds ?? []),

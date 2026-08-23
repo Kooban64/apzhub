@@ -194,15 +194,9 @@ function ExplorerTable({
       rows={items.map((row) => ({
         id: row.id,
         href: QEP_TEST_SPECIFICATION_ROUTES.detail(row.id),
+        testId: `qep-spec-row-${row.id}`,
         cells: [
-          <Link
-            key={`${row.id}-num`}
-            className="font-medium text-[var(--color-primary)] underline"
-            href={QEP_TEST_SPECIFICATION_ROUTES.detail(row.id)}
-            data-testid={`qep-spec-row-${row.id}`}
-          >
-            {row.number}
-          </Link>,
+          row.number,
           row.title,
           <QepStatusBadge key={`${row.id}-status`} status={row.status} />,
           row.version.label,

@@ -145,6 +145,10 @@ export function resolveCommerceCart(
   return readCommerceCartFromStorage();
 }
 
+export function accountPath(cart: CommerceCart | null): string {
+  return buildPathWithCart("/account", cart);
+}
+
 export function onboardingOrganisationPath(cart: CommerceCart | null): string {
   return buildPathWithCart("/onboarding/organisation", cart);
 }
@@ -154,7 +158,7 @@ export function checkoutPath(cart: CommerceCart | null): string {
 }
 
 export function registerPath(cart: CommerceCart | null): string {
-  return buildPathWithCart("/register", cart);
+  return accountPath(cart);
 }
 
 export function loginPath(cart: CommerceCart | null): string {

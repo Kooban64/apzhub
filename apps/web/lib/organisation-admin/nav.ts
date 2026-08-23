@@ -1,12 +1,11 @@
 /**
  * Organisation Admin (Tenant Admin) navigation.
- * Tenant-scoped — never Platform Admin authority.
+ * Customer-facing — never Platform Admin authority.
  */
 
 import { ORG_ADMIN_SURFACE_PERMISSIONS } from "@/lib/organisation-admin/permissions";
 
-export type OrganisationAdminNavGroupId =
-  "root" | "organisation" | "products" | "workspace" | "governance" | "system";
+export type OrganisationAdminNavGroupId = "root" | "organisation";
 
 export type OrganisationAdminNavItem = {
   readonly id: string;
@@ -25,9 +24,9 @@ export const ORGANISATION_ADMIN_PERMISSION = "identity.manage" as const;
 
 export const ORGANISATION_ADMIN_NAV: readonly OrganisationAdminNavItem[] = [
   {
-    id: "home",
+    id: "overview",
     href: ORGANISATION_ADMIN_BASE,
-    label: "Home",
+    label: "Overview",
     group: "root",
     permissions: [],
     implemented: true,
@@ -41,83 +40,27 @@ export const ORGANISATION_ADMIN_NAV: readonly OrganisationAdminNavItem[] = [
     implemented: true,
   },
   {
-    id: "teams",
-    href: `${ORGANISATION_ADMIN_BASE}/teams`,
-    label: "Teams",
-    group: "organisation",
-    permissions: [...ORG_ADMIN_SURFACE_PERMISSIONS.teams],
-    implemented: true,
-  },
-  {
-    id: "roles",
-    href: `${ORGANISATION_ADMIN_BASE}/roles-access`,
-    label: "Roles & Access",
+    id: "access",
+    href: `${ORGANISATION_ADMIN_BASE}/access`,
+    label: "Product access",
     group: "organisation",
     permissions: [...ORG_ADMIN_SURFACE_PERMISSIONS.rolesAccess],
     implemented: true,
   },
   {
-    id: "products",
-    href: `${ORGANISATION_ADMIN_BASE}/products`,
-    label: "Products",
-    group: "products",
+    id: "subscription",
+    href: `${ORGANISATION_ADMIN_BASE}/subscription`,
+    label: "Subscription",
+    group: "organisation",
     permissions: [...ORG_ADMIN_SURFACE_PERMISSIONS.products],
-    implemented: true,
-  },
-  {
-    id: "provisioning",
-    href: `${ORGANISATION_ADMIN_BASE}/provisioning`,
-    label: "Provisioning",
-    group: "products",
-    permissions: [...ORG_ADMIN_SURFACE_PERMISSIONS.provisioning],
-    implemented: true,
-  },
-  {
-    id: "workspace-settings",
-    href: `${ORGANISATION_ADMIN_BASE}/workspace-settings`,
-    label: "Workspace Settings",
-    group: "workspace",
-    permissions: [...ORG_ADMIN_SURFACE_PERMISSIONS.workspaceSettings],
-    implemented: true,
-  },
-  {
-    id: "integrations",
-    href: `${ORGANISATION_ADMIN_BASE}/integrations`,
-    label: "Integrations",
-    group: "workspace",
-    permissions: [...ORG_ADMIN_SURFACE_PERMISSIONS.integrations],
-    implemented: true,
-  },
-  {
-    id: "security",
-    href: `${ORGANISATION_ADMIN_BASE}/security`,
-    label: "Security",
-    group: "governance",
-    permissions: [...ORG_ADMIN_SURFACE_PERMISSIONS.security],
     implemented: true,
   },
   {
     id: "audit",
     href: `${ORGANISATION_ADMIN_BASE}/audit`,
     label: "Audit",
-    group: "governance",
+    group: "organisation",
     permissions: [...ORG_ADMIN_SURFACE_PERMISSIONS.audit],
-    implemented: true,
-  },
-  {
-    id: "help",
-    href: `${ORGANISATION_ADMIN_BASE}/help`,
-    label: "Help",
-    group: "system",
-    permissions: [...ORG_ADMIN_SURFACE_PERMISSIONS.help],
-    implemented: true,
-  },
-  {
-    id: "settings",
-    href: `${ORGANISATION_ADMIN_BASE}/settings`,
-    label: "Organisation Settings",
-    group: "system",
-    permissions: [...ORG_ADMIN_SURFACE_PERMISSIONS.settings],
     implemented: true,
   },
 ] as const;
@@ -127,10 +70,6 @@ export const ORGANISATION_ADMIN_GROUP_LABELS: Record<
   string
 > = {
   organisation: "Organisation",
-  products: "Products",
-  workspace: "Workspace",
-  governance: "Governance",
-  system: "System",
 };
 
 export function isOrganisationAdminPath(pathname: string): boolean {
@@ -140,7 +79,53 @@ export function isOrganisationAdminPath(pathname: string): boolean {
   );
 }
 
+export function isOrganisationAdminPersonAccessPath(pathname: string): boolean {
+  const peopleBase = `${ORGANISATION_ADMIN_BASE}/people`;
+  if (pathname === peopleBase || pathname === `${peopleBase}/`) return false;
+  return pathname.startsWith(`${peopleBase}/`);
+}
+
+export function isOrganisationAdminNavItemActive(
+  href: string,
+  pathname: string,
+): boolean {
+  if (href === ORGANISATION_ADMIN_BASE) {
+    return (
+      pathname === ORGANISATION_ADMIN_BASE ||
+      pathname === `${ORGANISATION_ADMIN_BASE}/` ||
+      pathname.startsWith(`${ORGANISATION_ADMIN_BASE}/settings`)
+    );
+  }
+  if (href === `${ORGANISATION_ADMIN_BASE}/people`) {
+    return pathname === href || pathname === `${href}/`;
+  }
+  if (href === `${ORGANISATION_ADMIN_BASE}/access`) {
+    return (
+      pathname === href ||
+      pathname.startsWith(`${href}/`) ||
+      isOrganisationAdminPersonAccessPath(pathname)
+    );
+  }
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
 export function organisationAdminNavLabel(pathname: string): string {
+  if (isOrganisationAdminPersonAccessPath(pathname)) return "Product access";
+  if (
+    pathname === `${ORGANISATION_ADMIN_BASE}/people` ||
+    pathname === `${ORGANISATION_ADMIN_BASE}/people/`
+  ) {
+    return "People";
+  }
+  if (pathname.startsWith(`${ORGANISATION_ADMIN_BASE}/access`)) return "Product access";
+  if (pathname.startsWith(`${ORGANISATION_ADMIN_BASE}/roles-access`)) {
+    return "Product access";
+  }
+  if (pathname.startsWith(`${ORGANISATION_ADMIN_BASE}/subscription`)) {
+    return "Subscription";
+  }
+  if (pathname.startsWith(`${ORGANISATION_ADMIN_BASE}/products`)) return "Subscription";
+  if (pathname.startsWith(`${ORGANISATION_ADMIN_BASE}/settings`)) return "Overview";
   const exact = ORGANISATION_ADMIN_NAV.find((item) => pathname === item.href);
   if (exact) return exact.label;
   const nested = [...ORGANISATION_ADMIN_NAV]
@@ -150,7 +135,7 @@ export function organisationAdminNavLabel(pathname: string): string {
         item.href !== ORGANISATION_ADMIN_BASE &&
         (pathname === item.href || pathname.startsWith(`${item.href}/`)),
     );
-  return nested?.label ?? "Organisation Admin";
+  return nested?.label ?? "Organisation";
 }
 
 /** Filter nav by granted permissions (empty permissions = visible to all gated users). */
@@ -161,6 +146,7 @@ export function filterOrganisationAdminNav(
     granted.includes("*") ||
     granted.includes(required) ||
     granted.includes("tenant.*") ||
+    granted.includes("identity.manage") ||
     [...granted].some((g) => g.endsWith(".*") && required.startsWith(g.slice(0, -1)));
 
   return ORGANISATION_ADMIN_NAV.filter((item) => {

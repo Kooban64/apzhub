@@ -4,7 +4,7 @@
  */
 
 import type { PlatformApiRequestContext } from "@/lib/api/v1/auth/with-platform-api-auth";
-import { tenantHasProductSubscriptions } from "@/lib/commercial/resolve-entitlements";
+import { snapshotHasProductSubscriptions } from "@/lib/commercial/resolve-entitlements";
 import { requireProductAccess } from "@/lib/commercial/require-product-access";
 
 function organisationIdFrom(context: PlatformApiRequestContext): string {
@@ -18,8 +18,7 @@ function organisationIdFrom(context: PlatformApiRequestContext): string {
 
 export function requireProjectsProductAccess(context: PlatformApiRequestContext): void {
   const organisationId = organisationIdFrom(context);
-  const hasSubs =
-    Boolean(organisationId) && tenantHasProductSubscriptions(organisationId);
+  const hasSubs = snapshotHasProductSubscriptions(context.productAccess);
 
   if (hasSubs) {
     requireProductAccess(context, "projects");

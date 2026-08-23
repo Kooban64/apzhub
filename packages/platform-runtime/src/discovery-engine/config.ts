@@ -30,6 +30,7 @@ export const DEFAULT_DISCOVERY_ROOTS = [
   "packages/theme",
   "packages/workbench-framework/manifests",
   "services",
+  "modules",
   "integrations",
   "events",
 ] as const;

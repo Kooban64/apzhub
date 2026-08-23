@@ -1,6 +1,7 @@
 /**
  * Tenant entitlement resolution — offerings ∩ user grants → modules.
  * Authority: docs/strategy/commercial/SAAS-COMMERCIAL-MODEL.md (LOCKED).
+ * Runtime SoR: Postgres via product-access-durable (Wave 4 / C5).
  */
 
 import { moduleIdsForProductKeys, type ProductKey } from "@/lib/commercial/catalogue";
@@ -8,6 +9,10 @@ import {
   listOrgProductSubscriptions,
   resolveEffectiveProductKeys,
 } from "@/lib/commercial/product-access";
+import {
+  listOrgProductSubscriptionsDurable,
+  resolveEffectiveProductKeysDurable,
+} from "@/lib/commercial/product-access-durable";
 
 export type TenantEntitlementSnapshot = {
   readonly organisationId: string;
@@ -21,8 +26,7 @@ export type TenantEntitlementSnapshot = {
 };
 
 /**
- * Resolve what the shell and APIs may expose for a user in a tenant.
- * Does not grant permissions — product roles still required separately.
+ * File-ledger snapshot for unit tests. Runtime uses resolveTenantEntitlementsDurable.
  */
 export function resolveTenantEntitlements(input: {
   readonly organisationId: string;
@@ -41,7 +45,30 @@ export function resolveTenantEntitlements(input: {
   };
 }
 
+export async function resolveTenantEntitlementsDurable(input: {
+  readonly organisationId: string;
+  readonly userId: string;
+}): Promise<TenantEntitlementSnapshot> {
+  const orgProductKeys = (
+    await listOrgProductSubscriptionsDurable(input.organisationId)
+  ).map((s) => s.productKey);
+  const productKeys = await resolveEffectiveProductKeysDurable(input);
+  return {
+    organisationId: input.organisationId,
+    userId: input.userId,
+    orgProductKeys,
+    productKeys,
+    moduleIds: moduleIdsForProductKeys(productKeys),
+  };
+}
+
 /** True when the tenant has any commercial product subscription line. */
 export function tenantHasProductSubscriptions(organisationId: string): boolean {
   return listOrgProductSubscriptions(organisationId).length > 0;
+}
+
+export function snapshotHasProductSubscriptions(
+  snapshot: TenantEntitlementSnapshot | null | undefined,
+): boolean {
+  return Boolean(snapshot && snapshot.orgProductKeys.length > 0);
 }

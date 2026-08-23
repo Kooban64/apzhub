@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, Bug, House, ListTodo, MoreHorizontal, Search } from "lucide-react";
+import { House, ListTodo, MoreHorizontal } from "lucide-react";
 import Link from "next/link";
 import { signOut, useSession } from "@apzhub/auth";
 import type { ActivityBarItem, SidebarItem } from "@apzhub/ui";
@@ -15,41 +15,16 @@ import { DesktopShell, WorkbenchNotifications } from "@apzhub/workspace";
 import { TenantSwitcher } from "@/components/operator/tenant-switcher";
 import { WorkbenchHeader } from "@/components/shell/workbench-header";
 import { WorkbenchAccountMenu } from "@/components/shell/workbench-account-menu";
+import { ProductWorkspaceChrome } from "@/components/shell/product-workspace-chrome";
+import { RoutedWorkspace } from "@/components/workbench-routed-workspace";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 
-import { OperationsWorkspaceRouter } from "@/components/platform-operations/operations-workspace-router";
-import { DocumentsWorkspaceRouter } from "@/components/documents/documents-workspace-router";
-import { ReportingWorkspaceRouter } from "@/components/reporting/reporting-workspace-router";
-import { ProjectsWorkspaceRouter } from "@/components/projects/projects-workspace-router";
-import { SearchWorkspaceRouter } from "@/components/search/search-workspace-router";
-import { SupportWorkspaceRouter } from "@/components/support/support-workspace-router";
-import { TestingWorkspaceRouter } from "@/components/testing/testing-workspace-router";
-import { AnalyticsWorkspaceRouter } from "@/components/analytics/analytics-workspace-router";
-import { KnowledgeWorkspaceRouter } from "@/components/knowledge/knowledge-workspace-router";
-import { TimeWorkspaceRouter } from "@/components/time/time-workspace-router";
-import { WorkflowWorkspaceRouter } from "@/components/workflow/workflow-workspace-router";
-import { WorkflowEngineWorkspaceRouter } from "@/components/workflow-engine/workflow-engine-workspace-router";
-import { WorkflowsWorkspaceRouter } from "@/components/workflows/workflows-workspace-router";
-import { NotificationsWorkspaceRouter } from "@/components/notifications/notifications-workspace-router";
-import { UnifiedActivityStreamView } from "@/components/activity/unified-activity-stream-view";
-import { isActivityRoute } from "@/lib/unified-activity/routes";
-import { PersonalisationCentreView } from "@/components/personalisation/personalisation-centre-view";
 import { LandingPageRedirect } from "@/components/personalisation/landing-page-redirect";
 import { RecentTracker } from "@/components/personalisation/recent-tracker";
 import { isPersonalisationRoute } from "@/lib/personalisation/routes";
-import { AdministrationWorkspaceRouter } from "@/components/administration/administration-workspace-router";
-import { BillingWorkspaceView } from "@/components/billing/billing-workspace-view";
-import { ConfigurationWorkspaceRouter } from "@/components/configuration/configuration-workspace-router";
-import { IdentityWorkspaceRouter } from "@/components/identity/identity-workspace-router";
-import { ObserveWorkspaceRouter } from "@/components/observe/observe-workspace-router";
-import { MetricsWorkspaceRouter } from "@/components/metrics/metrics-workspace-router";
-import { QepWorkspaceRouter } from "@/components/qep/qep-workspace-router";
-import { ApzpenWorkspaceRouter } from "@/components/apzpen/apzpen-workspace-router";
-import { SourceWorkspaceView } from "@/components/source/source-workspace-view";
-import { RoleHomeDashboard } from "@/components/my-work/role-home-dashboard";
-import { MyWorkView } from "@/components/my-work/my-work-view";
+import { isActivityRoute } from "@/lib/unified-activity/routes";
 import { WorkbenchOperatorRedirect } from "@/components/operator/operator-gate";
 import { GlobalTimeTimer } from "@/components/time/global-time-timer";
 import { useE2eActivityTimelinePresentationRefresh } from "@/lib/e2e-activity-timeline-presentation-refresh";
@@ -92,13 +67,6 @@ import {
   QepApplicationSelector,
   QepCreateMenu,
 } from "@/components/qep/qep-header-controls";
-import { QEP_HOME_ROUTES } from "@/lib/qep/home-routes";
-import { QEP_DEFECTS_BASE_PATH } from "@apzhub/qep-defects/presentation";
-import { resolveQepBottomPanelContent } from "@/components/workbench/qep-bottom-panels";
-import {
-  PEN_BOTTOM_TAB_LABELS,
-  resolvePenBottomPanelContent,
-} from "@/components/workbench/pen-bottom-panels";
 import {
   WorkbenchInspectorProvider,
   useWorkbenchInspector,
@@ -110,6 +78,7 @@ async function fetchEffectiveProducts(): Promise<{
   readonly tenantId?: string | null;
   readonly kind?: string;
   readonly permissions?: readonly string[];
+  readonly canAdministerOrganisation?: boolean;
 }> {
   const res = await fetch("/api/v1/me/home-context", { cache: "no-store" });
   const body = (await res.json()) as {
@@ -120,6 +89,7 @@ async function fetchEffectiveProducts(): Promise<{
       tenantId?: string | null;
       kind?: string;
       permissions?: readonly string[];
+      canAdministerOrganisation?: boolean;
     };
   };
   if (!res.ok) return { productKeys: [] };
@@ -129,6 +99,7 @@ async function fetchEffectiveProducts(): Promise<{
     tenantId: body.data?.tenantId,
     kind: body.data?.kind,
     permissions: body.data?.permissions,
+    canAdministerOrganisation: body.data?.canAdministerOrganisation === true,
   };
 }
 
@@ -187,6 +158,7 @@ function WorkbenchPageInner() {
   const entitlementsQ = useQuery({
     queryKey: ["me", "home-context", "workbench-rail"],
     queryFn: fetchEffectiveProducts,
+    staleTime: 30_000,
   });
 
   const sourceCapabilitiesQ = useQuery({
@@ -229,12 +201,18 @@ function WorkbenchPageInner() {
         activeRailId: railOverride,
         hasSourceAccess,
         permissions: entitlementsQ.data?.permissions,
+        canAdministerOrganisation:
+          entitlementsQ.data?.canAdministerOrganisation === true ||
+          entitlementsQ.data?.kind === "org_admin" ||
+          entitlementsQ.data?.kind === "superadmin",
       }),
     [
       legacyActivityBarItems,
       legacySidebarItems,
       entitlementsQ.data?.productKeys,
       entitlementsQ.data?.permissions,
+      entitlementsQ.data?.canAdministerOrganisation,
+      entitlementsQ.data?.kind,
       pathname,
       railOverride,
       hasSourceAccess,
@@ -295,9 +273,6 @@ function WorkbenchPageInner() {
       case "home":
         router.push("/workspace/home");
         return;
-      case "productivity":
-        // Always show Productivity launcher sidebar (even while inside a product).
-        return;
       case "quality":
         router.push("/workspace/qep");
         return;
@@ -307,15 +282,17 @@ function WorkbenchPageInner() {
       case "source":
         router.push("/workspace/source");
         return;
-      case "search":
-        setGlobalSearchOpen(true);
-        return;
-      case "notifications":
-        router.push("/workspace/notifications/inbox");
+      case "org-admin":
+        router.push("/organisation-admin");
         return;
       case "more":
         return;
       default: {
+        const product = rail.productivityProducts.find((p) => p.key === id);
+        if (product) {
+          router.push(product.href);
+          return;
+        }
         const legacy = legacyActivityBarItems.find((i) => i.id === id);
         if (legacy) selectActivityBarItem(id);
       }
@@ -323,6 +300,14 @@ function WorkbenchPageInner() {
   }
 
   function handleFooterSelect(id: string) {
+    if (id === "org-admin") {
+      router.push("/organisation-admin");
+      return;
+    }
+    if (id === "help") {
+      router.push("/workspace/personalisation");
+      return;
+    }
     if (id === "settings") {
       router.push("/workspace/personalisation");
       return;
@@ -405,124 +390,104 @@ function WorkbenchPageInner() {
   const sourceActive = isSourceWorkspaceRoute(pathname);
   const qepActive = isQepWorkspaceRoute(pathname);
   const penActive = isApzpenWorkbenchRoute(pathname);
+  const requiredProductKey = projectsActive
+    ? "projects"
+    : timeActive
+      ? "time"
+      : supportActive
+        ? "support"
+        : workflowActive
+          ? "workflow"
+          : analyticsActive || reportingActive
+            ? "analytics"
+            : knowledgeActive
+              ? "knowledge"
+              : documentsActive
+                ? "documents"
+                : qepActive || testingActive
+                  ? "qep"
+                  : penActive
+                    ? "pentest"
+                    : null;
+  const productDenied =
+    Boolean(requiredProductKey) &&
+    !entitlementsQ.isLoading &&
+    !(entitlementsQ.data?.productKeys ?? []).includes(requiredProductKey!);
   const myWorkActive =
     pathname === "/workspace/home" || pathname === "/workspace/home/";
   const myWorkQueuesActive =
     pathname === "/workspace/my-work" || pathname.startsWith("/workspace/my-work/");
 
-  const orgLabel =
-    entitlementsQ.data?.organisationName?.trim() ||
-    entitlementsQ.data?.tenantId?.trim() ||
-    "Organisation";
-
   const personaKind = entitlementsQ.data?.kind;
-  const showOrgAdmin = personaKind === "org_admin" || personaKind === "superadmin";
+  const showOrgAdmin =
+    entitlementsQ.data?.canAdministerOrganisation === true ||
+    personaKind === "org_admin" ||
+    personaKind === "superadmin";
   const showPlatformAdmin =
     personaKind === "platform_admin" || personaKind === "superadmin";
+  const currentProductLabel = qepActive
+    ? "APZQEP"
+    : penActive
+      ? "APZPEN"
+      : sourceActive
+        ? "Source"
+        : rail.productivityProducts.find((p) => pathname.startsWith(p.href))?.label;
 
-  const bottomPanelContent = useMemo(
-    () =>
-      resolvePenBottomPanelContent(pathname) ?? resolveQepBottomPanelContent(pathname),
-    [pathname],
-  );
-  const bottomTabLabels = useMemo(
-    () => (penActive ? PEN_BOTTOM_TAB_LABELS : undefined),
-    [penActive],
-  );
+  const showProductChrome =
+    !productDenied && !myWorkActive && Boolean(currentProductLabel);
 
-  const mobileNav = qepActive ? (
+  const workHref =
+    rail.productivityProducts[0]?.href ??
+    (entitlementsQ.data?.productKeys?.includes("qep")
+      ? "/workspace/qep"
+      : entitlementsQ.data?.productKeys?.includes("pentest")
+        ? "/workspace/pen"
+        : "/workspace/home");
+  const workLabel =
+    rail.productivityProducts[0]?.label ??
+    (entitlementsQ.data?.productKeys?.includes("qep")
+      ? "APZQEP"
+      : entitlementsQ.data?.productKeys?.includes("pentest")
+        ? "APZPEN"
+        : "Work");
+
+  const mobileNav = (
     <nav
-      className="flex h-12 shrink-0 items-center justify-around border-t border-[var(--color-border)] bg-[var(--color-surface)]"
+      className="flex h-14 shrink-0 items-center justify-around border-t border-slate-200 bg-white"
       data-testid="workbench-mobile-nav"
-      aria-label="APZQEP mobile"
-    >
-      <Link
-        href={QEP_HOME_ROUTES.home}
-        className={`flex flex-col items-center gap-0.5 text-[10px] ${
-          pathname.includes("/workspace/qep/home") || pathname === "/workspace/qep"
-            ? "font-medium text-[var(--color-foreground)]"
-            : "text-[var(--color-muted-foreground)]"
-        }`}
-      >
-        <House className="h-4 w-4" aria-hidden />
-        Home
-      </Link>
-      <Link
-        href={QEP_HOME_ROUTES.myWork}
-        className={`flex flex-col items-center gap-0.5 text-[10px] ${
-          pathname.includes("/workspace/qep/my-work")
-            ? "font-medium text-[var(--color-foreground)]"
-            : "text-[var(--color-muted-foreground)]"
-        }`}
-      >
-        <ListTodo className="h-4 w-4" aria-hidden />
-        Work
-      </Link>
-      <Link
-        href={QEP_DEFECTS_BASE_PATH}
-        className={`flex flex-col items-center gap-0.5 text-[10px] ${
-          pathname.includes("/workspace/qep/defects")
-            ? "font-medium text-[var(--color-foreground)]"
-            : "text-[var(--color-muted-foreground)]"
-        }`}
-      >
-        <Bug className="h-4 w-4" aria-hidden />
-        Defects
-      </Link>
-      <Link
-        href="/workspace/qep/administration"
-        className={`flex flex-col items-center gap-0.5 text-[10px] ${
-          pathname.includes("/workspace/qep/administration")
-            ? "font-medium text-[var(--color-foreground)]"
-            : "text-[var(--color-muted-foreground)]"
-        }`}
-      >
-        <MoreHorizontal className="h-4 w-4" aria-hidden />
-        More
-      </Link>
-    </nav>
-  ) : (
-    <nav
-      className="flex h-12 shrink-0 items-center justify-around border-t border-[var(--color-border)] bg-[var(--color-surface)]"
-      data-testid="workbench-mobile-nav"
-      aria-label="Mobile workbench"
+      aria-label="APZHUB"
     >
       <Link
         href="/workspace/home"
-        className="flex flex-col items-center gap-0.5 text-[10px] text-[var(--color-muted-foreground)]"
+        className="flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 text-[10px] text-slate-600"
       >
-        <House className="h-4 w-4" aria-hidden />
+        <House className="h-5 w-5" aria-hidden />
         Home
       </Link>
       <Link
-        href="/workspace/my-work"
-        className="flex flex-col items-center gap-0.5 text-[10px] text-[var(--color-muted-foreground)]"
+        href={workHref}
+        className="flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 text-[10px] text-slate-600"
       >
-        <MoreHorizontal className="h-4 w-4" aria-hidden />
-        Work
+        <ListTodo className="h-5 w-5" aria-hidden />
+        {workLabel}
       </Link>
-      <button
-        type="button"
-        className="flex flex-col items-center gap-0.5 text-[10px] text-[var(--color-muted-foreground)]"
-        onClick={() => setGlobalSearchOpen(true)}
-      >
-        <Search className="h-4 w-4" aria-hidden />
-        Search
-      </button>
-      <Link
-        href="/workspace/notifications/inbox"
-        className="flex flex-col items-center gap-0.5 text-[10px] text-[var(--color-muted-foreground)]"
-      >
-        <Bell className="h-4 w-4" aria-hidden />
-        Alerts
-      </Link>
-      <Link
-        href="/workspace/personalisation"
-        className="flex flex-col items-center gap-0.5 text-[10px] text-[var(--color-muted-foreground)]"
-      >
-        <MoreHorizontal className="h-4 w-4" aria-hidden />
-        More
-      </Link>
+      {showOrgAdmin ? (
+        <Link
+          href="/organisation-admin"
+          className="flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 text-[10px] text-slate-600"
+        >
+          <MoreHorizontal className="h-5 w-5" aria-hidden />
+          Organisation
+        </Link>
+      ) : (
+        <Link
+          href="/workspace/personalisation"
+          className="flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 text-[10px] text-slate-600"
+        >
+          <MoreHorizontal className="h-5 w-5" aria-hidden />
+          Account
+        </Link>
+      )}
     </nav>
   );
 
@@ -535,14 +500,9 @@ function WorkbenchPageInner() {
         header={
           <WorkbenchHeader
             organisation={<TenantSwitcher />}
-            productLabel={qepActive ? "APZQEP" : undefined}
-            contextControl={qepActive ? <QepApplicationSelector /> : undefined}
-            searchPlaceholder={qepActive ? "Search QEP..." : "Search APZ..."}
-            createMenu={
-              qepActive ? (
-                <QepCreateMenu permissions={entitlementsQ.data?.permissions} />
-              ) : undefined
-            }
+            productLabel={currentProductLabel}
+            searchPlaceholder="Search APZHUB..."
+            timer={<GlobalTimeTimer />}
             userName={session?.user.name ?? session?.user.email}
             onSignOut={handleSignOut}
             onOpenSearch={() => setGlobalSearchOpen(true)}
@@ -562,14 +522,14 @@ function WorkbenchPageInner() {
         onActivityBarSelect={handleRailSelect}
         activityBarFooterItems={[...rail.footer]}
         onActivityBarFooterSelect={handleFooterSelect}
+        railVariant="labeled"
+        railSections={rail.sections}
+        hideContextSidebar
+        hideBottomPanel
+        hideInspector
         sidebarTitle={rail.sidebarTitle}
         sidebarItems={[...rail.contextSidebarItems]}
         onSidebarSelect={handleSidebarSelect}
-        statusBar={{
-          organisationLabel: qepActive ? "APZHUB" : orgLabel,
-          leftHint: qepActive ? "QEP Master · APZQEP" : undefined,
-          rightLabel: qepActive ? "Connected" : "APZ Workbench",
-        }}
         mobileNav={mobileNav}
         enableCommandPalette
         commandPaletteMode={commandPaletteMode}
@@ -589,96 +549,110 @@ function WorkbenchPageInner() {
         }}
         enableGlobalShortcuts
         enableContextMenu
-        enableToolbar={!qepActive}
+        enableToolbar={false}
         toolbarRegion="workspace"
         enableNotificationBadge={false}
         enableNotificationPanel={false}
-        enableActivityTimeline={!qepActive}
-        enableActivityTimelinePanel={!qepActive}
+        enableActivityTimeline={false}
+        enableActivityTimelinePanel={false}
         activityTimelineRenderKey={activityTimelineRenderKey}
         contextMenuSurface="workspace"
         contextMenuInput={contextMenuInput}
-        hideActivityRail={qepActive}
-        sidebarTone={qepActive ? "navy" : "default"}
+        hideActivityRail={false}
+        sidebarTone="default"
         inspectorDefaultCollapsed
-        desktopMinWidth={qepActive ? 1024 : 768}
-        inspectorContent={inspector.selection?.content ?? null}
-        inspectorTitle={
-          qepActive && inspector.selection
-            ? ""
-            : (inspector.selection?.title ?? "Inspector")
-        }
-        inspectorExpandToken={inspector.selection ? inspector.expandToken : null}
+        desktopMinWidth={768}
+        inspectorContent={null}
+        inspectorTitle=""
+        inspectorExpandToken={null}
         bottomDefaultCollapsed
-        bottomPanelContent={bottomPanelContent}
-        bottomTabLabels={bottomTabLabels}
       >
-        <GlobalTimeTimer />
         <LandingPageRedirect />
         <RecentTracker />
-        {operationsSection ? (
-          <OperationsWorkspaceRouter section={operationsSection} />
-        ) : projectsActive ? (
-          <ProjectsWorkspaceRouter />
-        ) : timeActive ? (
-          <TimeWorkspaceRouter />
-        ) : analyticsActive ? (
-          <AnalyticsWorkspaceRouter />
-        ) : knowledgeActive ? (
-          <KnowledgeWorkspaceRouter />
-        ) : supportActive ? (
-          <SupportWorkspaceRouter />
-        ) : testingActive ? (
-          <TestingWorkspaceRouter />
-        ) : reportingActive ? (
-          <ReportingWorkspaceRouter />
-        ) : documentsActive ? (
-          <DocumentsWorkspaceRouter />
-        ) : workflowActive ? (
-          <WorkflowWorkspaceRouter />
-        ) : workflowEngineActive ? (
-          <WorkflowEngineWorkspaceRouter />
-        ) : workflowsActive ? (
-          <WorkflowsWorkspaceRouter />
-        ) : notificationsActive ? (
-          <NotificationsWorkspaceRouter />
-        ) : activityActive ? (
-          <UnifiedActivityStreamView />
-        ) : personalisationActive ? (
-          <PersonalisationCentreView />
-        ) : configurationActive ? (
-          <ConfigurationWorkspaceRouter />
-        ) : identityActive ? (
-          <IdentityWorkspaceRouter />
-        ) : observeActive ? (
-          <ObserveWorkspaceRouter />
-        ) : metricsActive ? (
-          <MetricsWorkspaceRouter />
-        ) : administrationActive ? (
-          <AdministrationWorkspaceRouter />
-        ) : billingActive ? (
-          <BillingWorkspaceView />
-        ) : searchActive ? (
-          <SearchWorkspaceRouter />
-        ) : sourceActive ? (
-          <SourceWorkspaceView />
-        ) : penActive ? (
-          <ApzpenWorkspaceRouter />
-        ) : qepActive ? (
-          <QepWorkspaceRouter />
-        ) : myWorkQueuesActive ? (
-          <MyWorkView />
-        ) : myWorkActive ? (
-          <RoleHomeDashboard />
+        {showProductChrome ? (
+          <ProductWorkspaceChrome
+            title={currentProductLabel ?? "Workspace"}
+            items={rail.contextSidebarItems}
+            onSelect={handleSidebarSelect}
+            tools={
+              qepActive ? (
+                <>
+                  <QepApplicationSelector />
+                  <QepCreateMenu permissions={entitlementsQ.data?.permissions} />
+                </>
+              ) : null
+            }
+          >
+            <RoutedWorkspace
+              productDenied={productDenied}
+              operationsSection={operationsSection}
+              flag={{
+                projects: projectsActive,
+                time: timeActive,
+                analytics: analyticsActive,
+                knowledge: knowledgeActive,
+                support: supportActive,
+                testing: testingActive,
+                reporting: reportingActive,
+                documents: documentsActive,
+                workflow: workflowActive,
+                workflowEngine: workflowEngineActive,
+                workflows: workflowsActive,
+                notifications: notificationsActive,
+                activity: activityActive,
+                personalisation: personalisationActive,
+                configuration: configurationActive,
+                identity: identityActive,
+                observe: observeActive,
+                metrics: metricsActive,
+                administration: administrationActive,
+                billing: billingActive,
+                search: searchActive,
+                source: sourceActive,
+                pen: penActive,
+                qep: qepActive,
+                myWorkQueues: myWorkQueuesActive,
+                home: myWorkActive,
+              }}
+              fallbackTitle={activeView?.title}
+              fallbackRoute={activeView?.route ?? pathname}
+            />
+          </ProductWorkspaceChrome>
         ) : (
-          <div className="flex flex-col gap-2 p-4">
-            <h1 className="text-base font-semibold">
-              {activeView?.title ?? "Workspace"}
-            </h1>
-            <p className="text-xs text-[var(--color-muted-foreground)]">
-              {activeView?.route ?? pathname}
-            </p>
-          </div>
+          <RoutedWorkspace
+            productDenied={productDenied}
+            operationsSection={operationsSection}
+            flag={{
+              projects: projectsActive,
+              time: timeActive,
+              analytics: analyticsActive,
+              knowledge: knowledgeActive,
+              support: supportActive,
+              testing: testingActive,
+              reporting: reportingActive,
+              documents: documentsActive,
+              workflow: workflowActive,
+              workflowEngine: workflowEngineActive,
+              workflows: workflowsActive,
+              notifications: notificationsActive,
+              activity: activityActive,
+              personalisation: personalisationActive,
+              configuration: configurationActive,
+              identity: identityActive,
+              observe: observeActive,
+              metrics: metricsActive,
+              administration: administrationActive,
+              billing: billingActive,
+              search: searchActive,
+              source: sourceActive,
+              pen: penActive,
+              qep: qepActive,
+              myWorkQueues: myWorkQueuesActive,
+              home: myWorkActive,
+            }}
+            fallbackTitle={activeView?.title}
+            fallbackRoute={activeView?.route ?? pathname}
+          />
         )}
       </DesktopShell>
     </WorkbenchOperatorRedirect>

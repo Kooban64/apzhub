@@ -1,0 +1,12 @@
+{
+  "info": {
+    "name": "qxt-ephemeral-environment-probe",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Environment probe",
+      "request": { "method": "GET", "url": "https://example.com" }
+    }
+  ]
+}

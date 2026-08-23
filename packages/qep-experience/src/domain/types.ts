@@ -23,6 +23,7 @@ export type DeviceClass = (typeof DEVICE_CLASSES)[number];
 export const FORBIDDEN_INFRASTRUCTURE_ALIASES = [
   "ci_pipeline",
   "managed_runner",
+  "apzpen",
   "remote_host",
 ] as const;
 

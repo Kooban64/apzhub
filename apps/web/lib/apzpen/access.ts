@@ -1,6 +1,6 @@
 import type { PlatformApiRequestContext } from "@/lib/api/v1/auth/with-platform-api-auth";
 import { PlatformApiHttpError } from "@/lib/api/v1/errors";
-import { tenantHasProductSubscriptions } from "@/lib/commercial/resolve-entitlements";
+import { snapshotHasProductSubscriptions } from "@/lib/commercial/resolve-entitlements";
 import { requireProductAccess } from "@/lib/commercial/require-product-access";
 
 export type ApzpenAccessMode =
@@ -120,8 +120,7 @@ export function requireApzpenAccess(
 ): void {
   const organisationId = organisationIdFrom(context);
   const perms = context.serviceContext.permissions ?? [];
-  const hasSubs =
-    Boolean(organisationId) && tenantHasProductSubscriptions(organisationId);
+  const hasSubs = snapshotHasProductSubscriptions(context.productAccess);
 
   if (hasSubs) {
     requireProductAccess(context, "pentest");

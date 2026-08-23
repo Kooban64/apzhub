@@ -27,30 +27,7 @@ describe("@apzhub/qep-types", () => {
     const enabledIds = new Set(
       QEP_MODULES.filter((m) => m.status === "enabled").map((m) => m.id),
     );
-    expect(enabledIds).toEqual(
-      new Set([
-        "M01",
-        "M02",
-        "M03",
-        "M04",
-        "M05",
-        "M06",
-        "M07",
-        "M08",
-        "M09",
-        "M10",
-        "M11",
-        "M12",
-        "M13",
-        "M14",
-        "M15",
-        "M17",
-        "M19",
-        "M20",
-        "M21",
-        "M22",
-      ]),
-    );
+    expect(enabledIds).toEqual(new Set(QEP_MODULE_IDS));
     expect(
       QEP_MODULES.every(
         (m) => m.status === "enabled" || m.status === "stub" || m.status === "planned",

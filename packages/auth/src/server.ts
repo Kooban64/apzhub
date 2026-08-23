@@ -5,6 +5,7 @@ import { nextCookies } from "better-auth/next-js";
 import { createDb, getEnv, isEmailPasswordSignUpAllowed, schema } from "@apzhub/config";
 import { isSmtpConfigured, sendPlatformEmail } from "@apzhub/platform-email/server";
 
+import { captureAuthMailIfAllowed } from "./auth-mail-capture";
 import {
   getBetterAuthAdvancedConfig,
   getBetterAuthSessionConfig,
@@ -15,8 +16,15 @@ async function sendAuthEmail(input: {
   readonly subject: string;
   readonly text: string;
   readonly html: string;
+  readonly kind: "verification" | "reset";
+  readonly url: string;
 }): Promise<void> {
+  const e2eHooks = process.env.NEXT_PUBLIC_E2E_TEST_HOOKS === "true";
   if (!isSmtpConfigured()) {
+    if (e2eHooks) {
+      captureAuthMailIfAllowed({ kind: input.kind, to: input.to, url: input.url });
+      return;
+    }
     throw new Error(
       "SMTP is not configured — cannot send auth email. Provide `.secrets/smtp`.",
     );
@@ -27,6 +35,7 @@ async function sendAuthEmail(input: {
     text: input.text,
     html: input.html,
   });
+  captureAuthMailIfAllowed({ kind: input.kind, to: input.to, url: input.url });
 }
 
 type AuthInstance = ReturnType<typeof betterAuth>;
@@ -84,23 +93,30 @@ export function createAuth(): AuthInstance {
     emailAndPassword: {
       enabled: true,
       disableSignUp: !isEmailPasswordSignUpAllowed(),
-      requireEmailVerification: false,
+      requireEmailVerification: true,
+      minPasswordLength: 8,
       sendResetPassword: async ({ user, url }) => {
         await sendAuthEmail({
           to: user.email,
           subject: "Reset your APZHUB password",
           text: `Reset your APZHUB password using this link:\n\n${url}\n\nIf you did not request this, ignore this email.`,
           html: `<p>Reset your APZHUB password:</p><p><a href="${url}">${url}</a></p><p>If you did not request this, ignore this email.</p>`,
+          kind: "reset",
+          url,
         });
       },
     },
     emailVerification: {
+      sendOnSignUp: true,
+      autoSignInAfterVerification: true,
       sendVerificationEmail: async ({ user, url }) => {
         await sendAuthEmail({
           to: user.email,
           subject: "Verify your APZHUB email",
           text: `Verify your APZHUB email using this link:\n\n${url}\n`,
           html: `<p>Verify your APZHUB email:</p><p><a href="${url}">${url}</a></p>`,
+          kind: "verification",
+          url,
         });
       },
     },

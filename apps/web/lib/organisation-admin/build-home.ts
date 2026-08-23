@@ -117,7 +117,7 @@ export async function buildOrganisationAdminHome(
           ? "Durable org product subscriptions"
           : "No product subscriptions for this organisation",
       rows: productRows,
-      href: `${ORGANISATION_ADMIN_BASE}/products`,
+      href: `${ORGANISATION_ADMIN_BASE}/subscription`,
     },
     access: {
       usersRequiringAccess: {

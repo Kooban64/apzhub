@@ -1,0 +1,280 @@
+{
+  "collection": {
+    "item": [
+      {
+        "id": "50758b7e-ceec-41e4-bb2f-8a095ddd2ab4",
+        "name": "Environment probe",
+        "request": {
+          "url": {
+            "protocol": "https",
+            "host": ["example", "com"],
+            "query": [],
+            "variable": []
+          },
+          "method": "GET"
+        },
+        "response": [],
+        "event": []
+      }
+    ],
+    "event": [],
+    "variable": [],
+    "info": {
+      "_postman_id": "ac15ae6b-0158-485f-b1a9-cab4d7a7a47b",
+      "name": "qxt-ephemeral-environment-probe",
+      "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    }
+  },
+  "environment": {
+    "id": "8ac6c48e-77cd-4af9-80d2-f9b2213fea9c",
+    "values": []
+  },
+  "globals": {
+    "id": "10f786cc-069e-462a-a995-ea4224ffd4ac",
+    "values": []
+  },
+  "run": {
+    "stats": {
+      "iterations": {
+        "total": 1,
+        "pending": 0,
+        "failed": 0
+      },
+      "items": {
+        "total": 1,
+        "pending": 0,
+        "failed": 0
+      },
+      "scripts": {
+        "total": 0,
+        "pending": 0,
+        "failed": 0
+      },
+      "prerequests": {
+        "total": 1,
+        "pending": 0,
+        "failed": 0
+      },
+      "requests": {
+        "total": 1,
+        "pending": 0,
+        "failed": 0
+      },
+      "tests": {
+        "total": 1,
+        "pending": 0,
+        "failed": 0
+      },
+      "assertions": {
+        "total": 0,
+        "pending": 0,
+        "failed": 0
+      },
+      "testScripts": {
+        "total": 0,
+        "pending": 0,
+        "failed": 0
+      },
+      "prerequestScripts": {
+        "total": 0,
+        "pending": 0,
+        "failed": 0
+      }
+    },
+    "timings": {
+      "responseAverage": 91,
+      "responseMin": 91,
+      "responseMax": 91,
+      "responseSd": 0,
+      "dnsAverage": 0,
+      "dnsMin": 0,
+      "dnsMax": 0,
+      "dnsSd": 0,
+      "firstByteAverage": 0,
+      "firstByteMin": 0,
+      "firstByteMax": 0,
+      "firstByteSd": 0,
+      "started": 1787301539355,
+      "completed": 1787301539468
+    },
+    "executions": [
+      {
+        "cursor": {
+          "position": 0,
+          "iteration": 0,
+          "length": 1,
+          "cycles": 1,
+          "empty": false,
+          "eof": false,
+          "bof": true,
+          "cr": false,
+          "ref": "54feb399-bc01-4576-af53-4eccad276c2c",
+          "httpRequestId": "47195d6e-b0de-4175-b92f-5862b7fd2ae6"
+        },
+        "item": {
+          "id": "50758b7e-ceec-41e4-bb2f-8a095ddd2ab4",
+          "name": "Environment probe",
+          "request": {
+            "url": {
+              "protocol": "https",
+              "host": ["example", "com"],
+              "query": [],
+              "variable": []
+            },
+            "method": "GET"
+          },
+          "response": [],
+          "event": []
+        },
+        "request": {
+          "url": {
+            "protocol": "https",
+            "path": [""],
+            "host": ["example", "com"],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.0",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "b6425408-5fd5-4376-b5c8-6d365eac5b2c",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "example.com",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            }
+          ],
+          "method": "GET"
+        },
+        "response": {
+          "id": "2683c691-7357-4b6b-8302-01e7645f4cde",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Date",
+              "value": "Fri, 21 Aug 2026 08:38:59 GMT"
+            },
+            {
+              "key": "Content-Type",
+              "value": "text/html"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Server",
+              "value": "cloudflare"
+            },
+            {
+              "key": "last-modified",
+              "value": "Wed, 12 Aug 2026 20:17:18 GMT"
+            },
+            {
+              "key": "allow",
+              "value": "GET, HEAD"
+            },
+            {
+              "key": "Age",
+              "value": "9439"
+            },
+            {
+              "key": "cf-cache-status",
+              "value": "HIT"
+            },
+            {
+              "key": "Content-Encoding",
+              "value": "br"
+            },
+            {
+              "key": "CF-RAY",
+              "value": "a2e8531d7eea1272-IAD"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              60, 33, 100, 111, 99, 116, 121, 112, 101, 32, 104, 116, 109, 108, 62, 60,
+              104, 116, 109, 108, 32, 108, 97, 110, 103, 61, 34, 101, 110, 34, 62, 60,
+              104, 101, 97, 100, 62, 60, 116, 105, 116, 108, 101, 62, 69, 120, 97, 109,
+              112, 108, 101, 32, 68, 111, 109, 97, 105, 110, 60, 47, 116, 105, 116, 108,
+              101, 62, 60, 108, 105, 110, 107, 32, 114, 101, 108, 61, 34, 105, 99, 111,
+              110, 34, 32, 104, 114, 101, 102, 61, 34, 100, 97, 116, 97, 58, 44, 34, 62,
+              60, 109, 101, 116, 97, 32, 110, 97, 109, 101, 61, 34, 118, 105, 101, 119,
+              112, 111, 114, 116, 34, 32, 99, 111, 110, 116, 101, 110, 116, 61, 34, 119,
+              105, 100, 116, 104, 61, 100, 101, 118, 105, 99, 101, 45, 119, 105, 100,
+              116, 104, 44, 32, 105, 110, 105, 116, 105, 97, 108, 45, 115, 99, 97, 108,
+              101, 61, 49, 34, 62, 60, 115, 116, 121, 108, 101, 62, 98, 111, 100, 121,
+              123, 98, 97, 99, 107, 103, 114, 111, 117, 110, 100, 58, 35, 101, 101, 101,
+              59, 119, 105, 100, 116, 104, 58, 54, 48, 118, 119, 59, 109, 97, 114, 103,
+              105, 110, 58, 49, 53, 118, 104, 32, 97, 117, 116, 111, 59, 102, 111, 110,
+              116, 45, 102, 97, 109, 105, 108, 121, 58, 115, 121, 115, 116, 101, 109,
+              45, 117, 105, 44, 115, 97, 110, 115, 45, 115, 101, 114, 105, 102, 125,
+              104, 49, 123, 102, 111, 110, 116, 45, 115, 105, 122, 101, 58, 49, 46, 53,
+              101, 109, 125, 100, 105, 118, 123, 111, 112, 97, 99, 105, 116, 121, 58,
+              48, 46, 56, 125, 97, 58, 108, 105, 110, 107, 44, 97, 58, 118, 105, 115,
+              105, 116, 101, 100, 123, 99, 111, 108, 111, 114, 58, 35, 51, 52, 56, 125,
+              60, 47, 115, 116, 121, 108, 101, 62, 60, 47, 104, 101, 97, 100, 62, 60,
+              98, 111, 100, 121, 62, 60, 100, 105, 118, 62, 60, 104, 49, 62, 69, 120,
+              97, 109, 112, 108, 101, 32, 68, 111, 109, 97, 105, 110, 60, 47, 104, 49,
+              62, 60, 112, 62, 84, 104, 105, 115, 32, 100, 111, 109, 97, 105, 110, 32,
+              105, 115, 32, 102, 111, 114, 32, 117, 115, 101, 32, 105, 110, 32, 100,
+              111, 99, 117, 109, 101, 110, 116, 97, 116, 105, 111, 110, 32, 101, 120,
+              97, 109, 112, 108, 101, 115, 32, 119, 105, 116, 104, 111, 117, 116, 32,
+              110, 101, 101, 100, 105, 110, 103, 32, 112, 101, 114, 109, 105, 115, 115,
+              105, 111, 110, 46, 32, 65, 118, 111, 105, 100, 32, 117, 115, 101, 32, 105,
+              110, 32, 111, 112, 101, 114, 97, 116, 105, 111, 110, 115, 46, 60, 47, 112,
+              62, 60, 112, 62, 60, 97, 32, 104, 114, 101, 102, 61, 34, 104, 116, 116,
+              112, 115, 58, 47, 47, 105, 97, 110, 97, 46, 111, 114, 103, 47, 100, 111,
+              109, 97, 105, 110, 115, 47, 101, 120, 97, 109, 112, 108, 101, 34, 62, 76,
+              101, 97, 114, 110, 32, 109, 111, 114, 101, 60, 47, 97, 62, 60, 47, 112,
+              62, 60, 47, 100, 105, 118, 62, 60, 47, 98, 111, 100, 121, 62, 60, 47, 104,
+              116, 109, 108, 62, 10
+            ]
+          },
+          "cookie": [],
+          "responseTime": 91,
+          "responseSize": 559
+        },
+        "id": "50758b7e-ceec-41e4-bb2f-8a095ddd2ab4"
+      }
+    ],
+    "transfers": {
+      "responseTotal": 559
+    },
+    "failures": [],
+    "error": null
+  }
+}

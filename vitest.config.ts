@@ -602,6 +602,10 @@ const packageAliases = {
     __dirname,
     "packages/qep-test-management/src/index.ts",
   ),
+  "@apzhub/quality-execution": path.resolve(
+    __dirname,
+    "packages/quality-execution/src/index.ts",
+  ),
   "@apzhub/qep-scm/presentation": path.resolve(
     __dirname,
     "packages/qep-scm/src/presentation/index.ts",
@@ -634,6 +638,10 @@ const packageAliases = {
   "@apzhub/platform-visualization": path.resolve(
     __dirname,
     "packages/platform-visualization/src/index.ts",
+  ),
+  "@apzhub/qep-dashboards/presentation": path.resolve(
+    __dirname,
+    "packages/qep-dashboards/src/presentation/index.ts",
   ),
   "@apzhub/qep-dashboards": path.resolve(
     __dirname,

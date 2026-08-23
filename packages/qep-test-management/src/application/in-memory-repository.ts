@@ -58,7 +58,7 @@ export function createInMemoryTestManagementRepository(): InMemoryTestManagement
   const scopeSnapshots = new Map<string, ScopeSnapshot>();
   const strategySnapshots = new Map<
     string,
-    import("../domain/types").StrategySnapshot
+    import("../domain/types").StrategySnapshot[]
   >();
   const relations = new Map<string, import("../domain/types").ExecutionRelation>();
   const automationLinks = new Map<
@@ -328,10 +328,21 @@ export function createInMemoryTestManagementRepository(): InMemoryTestManagement
       return teDefects.get(`${tenantId}:${testExecutionId}`) ?? [];
     },
     async saveStrategySnapshot(row) {
-      strategySnapshots.set(`${row.tenantId}:${row.executionId}`, row);
+      const key = `${row.tenantId}:${row.executionId}`;
+      const current = strategySnapshots.get(key) ?? [];
+      if (
+        row.strategyGroupId &&
+        current.some((item) => item.strategyGroupId === row.strategyGroupId)
+      ) {
+        return;
+      }
+      strategySnapshots.set(key, [...current, row]);
     },
     async getStrategySnapshot(tenantId, executionId) {
-      return strategySnapshots.get(`${tenantId}:${executionId}`);
+      return strategySnapshots.get(`${tenantId}:${executionId}`)?.[0];
+    },
+    async listStrategySnapshots(tenantId, executionId) {
+      return strategySnapshots.get(`${tenantId}:${executionId}`) ?? [];
     },
     async saveExecutionRelation(row) {
       relations.set(`${row.tenantId}:${row.executionId}`, row);

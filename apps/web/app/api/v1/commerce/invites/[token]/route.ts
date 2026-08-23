@@ -18,11 +18,11 @@ export async function GET(
 ) {
   const tracing = createPlatformApiTracing();
   const { token } = await routeContext.params;
-  const invite = lookupCommerceInvitePublic(token);
+  const invite = await lookupCommerceInvitePublic(token);
   if (!invite) {
     return NextResponse.json(
       {
-        error: { code: "NOT_FOUND", message: "iam.invite.token_invalid" },
+        error: { code: "NOT_FOUND", message: "Invitation is not valid." },
         meta: { correlationId: tracing.correlationId },
       },
       { status: 404 },

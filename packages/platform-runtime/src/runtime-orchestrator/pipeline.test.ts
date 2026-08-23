@@ -93,6 +93,30 @@ describe("runStartupPipeline", () => {
     expect(result.diagnostics.steps[1]?.success).toBe(false);
   });
 
+  it("continues startup when failFast is off and adapters declare missing dependencies", () => {
+    const { result } = runStartupPipeline({
+      workspaceRoot,
+      failFast: false,
+    });
+
+    expect(result.success).toBe(true);
+    expect(result.diagnostics.platformReady).toBe(true);
+    expect(result.diagnostics.registryCount).toBeGreaterThan(0);
+    expect(result.diagnostics.health.summary).toMatch(/Runtime health/i);
+  });
+
+  it("bootstraps the monorepo with failFast enabled once production manifests validate", () => {
+    const { result } = runStartupPipeline({
+      workspaceRoot,
+      failFast: true,
+    });
+
+    expect(result.success).toBe(true);
+    expect(result.diagnostics.platformReady).toBe(true);
+    expect(result.diagnostics.registryCount).toBeGreaterThan(0);
+    expect(result.diagnostics.fatalErrors).toEqual([]);
+  });
+
   it("invokes onPlatformReady when startup succeeds", () => {
     const ready = vi.fn();
     runStartupPipeline({

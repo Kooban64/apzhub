@@ -16,6 +16,7 @@ export type EnvironmentStatus = (typeof ENVIRONMENT_STATUSES)[number];
 export const EXECUTION_TARGET_TYPES = [
   "ci_pipeline",
   "managed_runner",
+  "apzpen",
   "remote_host",
 ] as const;
 export type ExecutionTargetType = (typeof EXECUTION_TARGET_TYPES)[number] | string;

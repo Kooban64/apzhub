@@ -28,11 +28,20 @@ export type WorkbenchStatusBarProps = {
   readonly rightLabel?: string;
 };
 
+export type WorkbenchRailSection = {
+  readonly id: string;
+  readonly label: string | null;
+  readonly items: readonly ActivityBarItem[];
+};
+
 export type WorkbenchShellLayoutProps = {
   readonly activityBarItems: readonly ActivityBarItem[];
   readonly onActivityBarSelect?: (id: string) => void;
   readonly activityBarFooterItems?: readonly ActivityBarItem[];
   readonly onActivityBarFooterSelect?: (id: string) => void;
+  /** Quiet labeled APZHUB rail (Wave 4). When set, replaces the icon-only 52px rail. */
+  readonly railVariant?: "icon" | "labeled";
+  readonly railSections?: readonly WorkbenchRailSection[];
   readonly sidebarTitle?: string;
   readonly sidebarItems: readonly SidebarItem[];
   readonly onSidebarSelect?: (id: string) => void;
@@ -55,6 +64,12 @@ export type WorkbenchShellLayoutProps = {
   readonly desktopMinWidth?: number;
   /** Hide the 52px activity rail (QEP uses a full product sidebar instead). */
   readonly hideActivityRail?: boolean;
+  /** Hide the product context sidebar (Home uses the labeled rail only). */
+  readonly hideContextSidebar?: boolean;
+  /** Hide IDE bottom panel chrome (Home). */
+  readonly hideBottomPanel?: boolean;
+  /** Hide IDE inspector chrome (Home). */
+  readonly hideInspector?: boolean;
   /** Navy product sidebar (APZQEP). */
   readonly sidebarTone?: "default" | "navy";
 };
@@ -65,6 +80,41 @@ const BOTTOM_TABS: readonly { id: WorkbenchBottomTabId; label: string }[] = [
   { id: "terminal", label: "Terminal" },
   { id: "test-results", label: "Test Results" },
 ];
+
+function LabeledRailItem({
+  item,
+  onSelect,
+}: {
+  readonly item: ActivityBarItem;
+  readonly onSelect?: (id: string) => void;
+}) {
+  const Icon = resolveLucideIcon(item.icon);
+  return (
+    <button
+      type="button"
+      onClick={() => onSelect?.(item.id)}
+      className={cn(
+        "flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm transition-colors",
+        item.active
+          ? "bg-[#0F172A] font-medium text-white"
+          : "text-slate-700 hover:bg-slate-50",
+      )}
+      aria-label={item.ariaLabel}
+      aria-current={item.active ? "page" : undefined}
+      data-testid={`workbench-rail-${item.id}`}
+      data-active={item.active ? "true" : "false"}
+    >
+      {Icon ? (
+        <Icon className="h-4 w-4 shrink-0" aria-hidden strokeWidth={1.75} />
+      ) : (
+        <span className="w-4 text-center text-[11px] font-semibold">
+          {item.label.charAt(0).toUpperCase()}
+        </span>
+      )}
+      <span className="truncate">{item.label}</span>
+    </button>
+  );
+}
 
 function RailButton({
   item,
@@ -267,6 +317,8 @@ export function WorkbenchShellLayout({
   onActivityBarSelect,
   activityBarFooterItems = [],
   onActivityBarFooterSelect,
+  railVariant = "icon",
+  railSections = [],
   sidebarTitle,
   sidebarItems,
   onSidebarSelect,
@@ -284,6 +336,9 @@ export function WorkbenchShellLayout({
   mobileNav,
   desktopMinWidth = 768,
   hideActivityRail = false,
+  hideContextSidebar = false,
+  hideBottomPanel = false,
+  hideInspector = false,
   sidebarTone = "default",
 }: WorkbenchShellLayoutProps) {
   const sidebarRef = useRef<ImperativePanelHandle>(null);
@@ -388,56 +443,111 @@ export function WorkbenchShellLayout({
         data-testid="workbench-desktop-chrome"
       >
         {!hideActivityRail ? (
-          <nav
-            className="flex w-[52px] shrink-0 flex-col items-center border-r border-[var(--color-border)] bg-[var(--color-surface)] py-2"
-            aria-label="Activity rail"
-            data-testid="workbench-activity-rail"
-          >
-            <div className="mb-2 flex h-8 w-8 items-center justify-center text-[11px] font-semibold tracking-wide">
-              APZ
-            </div>
-            <div className="flex flex-1 flex-col items-center gap-0.5">
-              {activityBarItems.map((item) => (
-                <RailButton key={item.id} item={item} onSelect={onActivityBarSelect} />
-              ))}
-            </div>
-            <div className="mt-auto flex flex-col items-center gap-0.5 border-t border-[var(--color-border)] pt-2">
-              {activityBarFooterItems.map((item) => (
-                <RailButton
-                  key={item.id}
-                  item={item}
-                  onSelect={onActivityBarFooterSelect}
-                />
-              ))}
-              <button
-                type="button"
-                title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-                className="flex h-8 w-8 items-center justify-center text-[10px] text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]"
-                onClick={toggleSidebar}
-                data-testid="workbench-toggle-sidebar"
-              >
-                ‖
-              </button>
-              <button
-                type="button"
-                title={inspectorCollapsed ? "Show inspector" : "Hide inspector"}
-                className="flex h-8 w-8 items-center justify-center text-[10px] text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]"
-                onClick={toggleInspector}
-                data-testid="workbench-toggle-inspector"
-              >
-                ▣
-              </button>
-              <button
-                type="button"
-                title={bottomCollapsed ? "Show bottom panel" : "Hide bottom panel"}
-                className="flex h-8 w-8 items-center justify-center text-[10px] text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]"
-                onClick={toggleBottom}
-                data-testid="workbench-toggle-bottom"
-              >
-                ▭
-              </button>
-            </div>
-          </nav>
+          railVariant === "labeled" ? (
+            <nav
+              className="flex w-[220px] shrink-0 flex-col border-r border-[#E2E8F0] bg-white py-4"
+              aria-label="APZHUB"
+              data-testid="workbench-activity-rail"
+              data-rail-variant="labeled"
+            >
+              <div className="px-4 pb-4">
+                <p className="text-sm font-semibold tracking-tight text-slate-950">
+                  APZHUB
+                </p>
+              </div>
+              <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-2">
+                {(railSections.length > 0
+                  ? railSections
+                  : [{ id: "items", label: null, items: activityBarItems }]
+                ).map((section) =>
+                  section.items.length === 0 ? null : (
+                    <div key={section.id}>
+                      {section.label ? (
+                        <p className="px-3 pb-1 text-[11px] font-semibold tracking-[0.14em] text-slate-500 uppercase">
+                          {section.label}
+                        </p>
+                      ) : null}
+                      <div className="flex flex-col gap-0.5">
+                        {section.items.map((item) => (
+                          <LabeledRailItem
+                            key={item.id}
+                            item={item}
+                            onSelect={onActivityBarSelect}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  ),
+                )}
+              </div>
+              {activityBarFooterItems.length > 0 ? (
+                <div className="mt-auto flex flex-col gap-0.5 border-t border-[#E2E8F0] px-2 pt-3">
+                  {activityBarFooterItems.map((item) => (
+                    <LabeledRailItem
+                      key={item.id}
+                      item={item}
+                      onSelect={onActivityBarFooterSelect}
+                    />
+                  ))}
+                </div>
+              ) : null}
+            </nav>
+          ) : (
+            <nav
+              className="flex w-[52px] shrink-0 flex-col items-center border-r border-[var(--color-border)] bg-[var(--color-surface)] py-2"
+              aria-label="Activity rail"
+              data-testid="workbench-activity-rail"
+            >
+              <div className="mb-2 flex h-8 w-8 items-center justify-center text-[11px] font-semibold tracking-wide">
+                APZ
+              </div>
+              <div className="flex flex-1 flex-col items-center gap-0.5">
+                {activityBarItems.map((item) => (
+                  <RailButton
+                    key={item.id}
+                    item={item}
+                    onSelect={onActivityBarSelect}
+                  />
+                ))}
+              </div>
+              <div className="mt-auto flex flex-col items-center gap-0.5 border-t border-[var(--color-border)] pt-2">
+                {activityBarFooterItems.map((item) => (
+                  <RailButton
+                    key={item.id}
+                    item={item}
+                    onSelect={onActivityBarFooterSelect}
+                  />
+                ))}
+                <button
+                  type="button"
+                  title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+                  className="flex h-8 w-8 items-center justify-center text-[10px] text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]"
+                  onClick={toggleSidebar}
+                  data-testid="workbench-toggle-sidebar"
+                >
+                  ‖
+                </button>
+                <button
+                  type="button"
+                  title={inspectorCollapsed ? "Show inspector" : "Hide inspector"}
+                  className="flex h-8 w-8 items-center justify-center text-[10px] text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]"
+                  onClick={toggleInspector}
+                  data-testid="workbench-toggle-inspector"
+                >
+                  ▣
+                </button>
+                <button
+                  type="button"
+                  title={bottomCollapsed ? "Show bottom panel" : "Hide bottom panel"}
+                  className="flex h-8 w-8 items-center justify-center text-[10px] text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]"
+                  onClick={toggleBottom}
+                  data-testid="workbench-toggle-bottom"
+                >
+                  ▭
+                </button>
+              </div>
+            </nav>
+          )
         ) : null}
 
         <PanelGroup
@@ -451,27 +561,33 @@ export function WorkbenchShellLayout({
               className="h-full min-h-0"
               autoSaveId="apz-workbench-horizontal"
             >
-              <Panel
-                ref={sidebarRef}
-                id="workbench-sidebar"
-                order={1}
-                defaultSize={sidebarDefaultCollapsed ? 0 : hideActivityRail ? 22 : 18}
-                minSize={hideActivityRail ? 16 : 14}
-                maxSize={hideActivityRail ? 34 : 30}
-                collapsible
-                collapsedSize={0}
-                onCollapse={() => setSidebarCollapsed(true)}
-                onExpand={() => setSidebarCollapsed(false)}
-              >
-                <ContextSidebar
-                  sidebarTitle={sidebarTitle}
-                  sidebarItems={sidebarItems}
-                  onSidebarSelect={onSidebarSelect}
-                  tone={sidebarTone}
-                />
-              </Panel>
+              {!hideContextSidebar ? (
+                <>
+                  <Panel
+                    ref={sidebarRef}
+                    id="workbench-sidebar"
+                    order={1}
+                    defaultSize={
+                      sidebarDefaultCollapsed ? 0 : hideActivityRail ? 22 : 18
+                    }
+                    minSize={hideActivityRail ? 16 : 14}
+                    maxSize={hideActivityRail ? 34 : 30}
+                    collapsible
+                    collapsedSize={0}
+                    onCollapse={() => setSidebarCollapsed(true)}
+                    onExpand={() => setSidebarCollapsed(false)}
+                  >
+                    <ContextSidebar
+                      sidebarTitle={sidebarTitle}
+                      sidebarItems={sidebarItems}
+                      onSidebarSelect={onSidebarSelect}
+                      tone={sidebarTone}
+                    />
+                  </Panel>
 
-              <ResizeHandle direction="horizontal" onDoubleClick={resetSidebar} />
+                  <ResizeHandle direction="horizontal" onDoubleClick={resetSidebar} />
+                </>
+              ) : null}
 
               <Panel id="workbench-main" order={2} defaultSize={60} minSize={30}>
                 <main
@@ -482,7 +598,7 @@ export function WorkbenchShellLayout({
                 </main>
               </Panel>
 
-              {inspector ? (
+              {inspector && !hideInspector ? (
                 <>
                   <ResizeHandle direction="horizontal" onDoubleClick={resetInspector} />
                   <Panel
@@ -510,87 +626,94 @@ export function WorkbenchShellLayout({
             </PanelGroup>
           </Panel>
 
-          <ResizeHandle direction="vertical" />
+          {!hideBottomPanel ? (
+            <>
+              <ResizeHandle direction="vertical" />
 
-          <Panel
-            ref={bottomRef}
-            id="workbench-bottom"
-            order={2}
-            defaultSize={bottomDefaultCollapsed ? 0 : 22}
-            minSize={12}
-            maxSize={45}
-            collapsible
-            collapsedSize={0}
-            onCollapse={() => setBottomCollapsed(true)}
-            onExpand={() => setBottomCollapsed(false)}
-          >
-            <div
-              className="flex h-full flex-col border-t border-[var(--color-border)] bg-[var(--color-surface)]"
-              data-testid="workbench-bottom-panel"
-            >
-              <div
-                className="flex items-center gap-0 border-b border-[var(--color-border)] px-1"
-                role="tablist"
-                aria-label="Bottom panel"
+              <Panel
+                ref={bottomRef}
+                id="workbench-bottom"
+                order={2}
+                defaultSize={bottomDefaultCollapsed ? 0 : 22}
+                minSize={12}
+                maxSize={45}
+                collapsible
+                collapsedSize={0}
+                onCollapse={() => setBottomCollapsed(true)}
+                onExpand={() => setBottomCollapsed(false)}
               >
-                {BOTTOM_TABS.map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={bottomTab === tab.id}
-                    className={cn(
-                      "-mb-px border-b-2 px-3 py-1.5 text-[11px]",
-                      bottomTab === tab.id
-                        ? "border-[var(--color-foreground)] font-medium"
-                        : "border-transparent text-[var(--color-muted-foreground)]",
-                    )}
-                    onClick={() => setBottomTab(tab.id)}
-                    data-testid={`workbench-bottom-tab-${tab.id}`}
-                  >
-                    {bottomTabLabels?.[tab.id] ?? tab.label}
-                  </button>
-                ))}
-                <button
-                  type="button"
-                  className="ml-auto px-2 py-1 text-[11px] text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]"
-                  onClick={toggleBottom}
-                  aria-label="Collapse bottom panel"
+                <div
+                  className="flex h-full flex-col border-t border-[var(--color-border)] bg-[var(--color-surface)]"
+                  data-testid="workbench-bottom-panel"
                 >
-                  ×
-                </button>
-              </div>
-              <div className="flex-1 overflow-auto p-3 text-xs text-[var(--color-muted-foreground)]">
-                {bottomTab === "terminal" || bottomPanelContent?.[bottomTab] == null ? (
-                  <>
-                    <p className="font-medium text-[var(--color-foreground)]">
-                      Not configured
-                    </p>
-                    <p className="mt-1 max-w-xl">
-                      {bottomTab === "terminal"
-                        ? "Terminal is not configured for this workspace."
-                        : `${BOTTOM_TABS.find((t) => t.id === bottomTab)?.label ?? "Panel"} content is not available in Workbench Slice 1.`}
-                    </p>
-                  </>
-                ) : (
-                  bottomPanelContent[bottomTab]
-                )}
-              </div>
-            </div>
-          </Panel>
+                  <div
+                    className="flex items-center gap-0 border-b border-[var(--color-border)] px-1"
+                    role="tablist"
+                    aria-label="Bottom panel"
+                  >
+                    {BOTTOM_TABS.map((tab) => (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={bottomTab === tab.id}
+                        className={cn(
+                          "-mb-px border-b-2 px-3 py-1.5 text-[11px]",
+                          bottomTab === tab.id
+                            ? "border-[var(--color-foreground)] font-medium"
+                            : "border-transparent text-[var(--color-muted-foreground)]",
+                        )}
+                        onClick={() => setBottomTab(tab.id)}
+                        data-testid={`workbench-bottom-tab-${tab.id}`}
+                      >
+                        {bottomTabLabels?.[tab.id] ?? tab.label}
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      className="ml-auto px-2 py-1 text-[11px] text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]"
+                      onClick={toggleBottom}
+                      aria-label="Collapse bottom panel"
+                    >
+                      ×
+                    </button>
+                  </div>
+                  <div className="flex-1 overflow-auto p-3 text-xs text-[var(--color-muted-foreground)]">
+                    {bottomTab === "terminal" ||
+                    bottomPanelContent?.[bottomTab] == null ? (
+                      <>
+                        <p className="font-medium text-[var(--color-foreground)]">
+                          Not configured
+                        </p>
+                        <p className="mt-1 max-w-xl">
+                          {bottomTab === "terminal"
+                            ? "Terminal is not configured for this workspace."
+                            : `${BOTTOM_TABS.find((t) => t.id === bottomTab)?.label ?? "Panel"} content is not available in Workbench Slice 1.`}
+                        </p>
+                      </>
+                    ) : (
+                      bottomPanelContent[bottomTab]
+                    )}
+                  </div>
+                </div>
+              </Panel>
+            </>
+          ) : null}
         </PanelGroup>
       </div>
 
-      <footer
-        className="flex h-7 shrink-0 items-center gap-3 border-t border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-[10px] text-[var(--color-muted-foreground)]"
-        data-testid="workbench-status-bar"
-      >
-        <span className="font-medium text-[var(--color-foreground)]">
-          {statusBar?.organisationLabel ?? "Organisation"}
-        </span>
-        {statusBar?.leftHint ? <span>{statusBar.leftHint}</span> : null}
-        <span className="ml-auto">{statusBar?.rightLabel ?? "APZ Workbench"}</span>
-      </footer>
+      {statusBar ? (
+        <footer
+          className="flex h-7 shrink-0 items-center gap-3 border-t border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-[10px] text-[var(--color-muted-foreground)]"
+          data-testid="workbench-status-bar"
+        >
+          <span className="font-medium text-[var(--color-foreground)]">
+            {statusBar.organisationLabel ?? "Organisation"}
+          </span>
+          {statusBar.leftHint ? <span>{statusBar.leftHint}</span> : null}
+          <span className="ml-auto">{statusBar.rightLabel ?? "APZHUB"}</span>
+        </footer>
+      ) : null}
     </div>
   );
 }

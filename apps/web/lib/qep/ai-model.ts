@@ -50,6 +50,14 @@ export async function invokeQepAiModel(input: {
   }
 
   if (isQepAiTestFixtureEnabled(env)) {
+    if (input.mode === "ask") {
+      return {
+        provider: "test_fixture",
+        model: "fixture",
+        content: { answer: "Fixture answer from authorised QEP facts." },
+        text: "Fixture answer from authorised QEP facts.",
+      };
+    }
     const title =
       input.proposalType === "quality_risk"
         ? "Draft quality risk from gaps"

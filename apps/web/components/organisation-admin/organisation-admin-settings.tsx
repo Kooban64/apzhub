@@ -28,7 +28,7 @@ async function fetchSettings(): Promise<OrganisationAdminSettingsPayload> {
   return body.data;
 }
 
-type TabId = "profile" | "administrators" | "lifecycle";
+type TabId = "profile" | "administrators";
 
 export function OrganisationAdminSettingsView() {
   const q = useQuery({
@@ -54,7 +54,6 @@ export function OrganisationAdminSettingsView() {
         tabs={[
           { id: "profile", label: "Profile" },
           { id: "administrators", label: "Administrators" },
-          { id: "lifecycle", label: "Lifecycle" },
         ]}
       />
 
@@ -76,9 +75,6 @@ export function OrganisationAdminSettingsView() {
             </OrgAdminFieldRow>
             <OrgAdminFieldRow label="Display name">
               {q.data.profile.displayName}
-            </OrgAdminFieldRow>
-            <OrgAdminFieldRow label="Organisation ID">
-              {q.data.profile.organisationId}
             </OrgAdminFieldRow>
             <OrgAdminFieldRow label="Status">{q.data.profile.status}</OrgAdminFieldRow>
           </dl>
@@ -135,33 +131,6 @@ export function OrganisationAdminSettingsView() {
             </OrgAdminTable>
           )}
         </div>
-      ) : null}
-
-      {q.data && tab === "lifecycle" ? (
-        <dl data-testid="org-admin-settings-lifecycle">
-          <OrgAdminSectionTitle>Organisation Lifecycle</OrgAdminSectionTitle>
-          <OrgAdminFieldRow label="Status">{q.data.lifecycle.status}</OrgAdminFieldRow>
-          <OrgAdminFieldRow label="Created">
-            {new Date(q.data.lifecycle.createdAt).toLocaleString()}
-          </OrgAdminFieldRow>
-          <OrgAdminFieldRow label="Suspension">
-            <OrgAdminFieldValue
-              availability={q.data.lifecycle.suspension.availability}
-              value={q.data.lifecycle.suspension.value}
-              managedBy="platform"
-            />
-          </OrgAdminFieldRow>
-          <OrgAdminFieldRow label="Termination">
-            <OrgAdminFieldValue
-              availability={q.data.lifecycle.termination.availability}
-              value={q.data.lifecycle.termination.value}
-              managedBy="platform"
-            />
-          </OrgAdminFieldRow>
-          <p className="mt-3 max-w-2xl text-[11px] text-[var(--color-muted-foreground)]">
-            {q.data.note}
-          </p>
-        </dl>
       ) : null}
     </div>
   );

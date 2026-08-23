@@ -13,7 +13,10 @@ export function MarketingHeader({ site }: { readonly site: MarketingSiteConfig }
   const homeHref = site.pathPrefix || "/";
 
   return (
-    <header className="relative z-30 border-b border-[var(--color-border)]/70 bg-[var(--color-background)]/85 backdrop-blur">
+    <header
+      className="relative z-30 border-b border-[var(--color-border)]/70 bg-[var(--color-background)]/85 backdrop-blur"
+      suppressHydrationWarning
+    >
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-8">
         <Link
           href={homeHref}

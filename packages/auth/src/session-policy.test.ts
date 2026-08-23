@@ -53,6 +53,9 @@ describe("session-policy", () => {
     expect(session.expiresIn).toBe(AUTH_SESSION_CONSTANTS.SESSION_EXPIRY_SECONDS);
     expect(session.updateAge).toBe(AUTH_SESSION_CONSTANTS.SESSION_UPDATE_AGE_SECONDS);
     expect(advanced.defaultCookieAttributes?.httpOnly).toBe(true);
+    expect(advanced.defaultCookieAttributes?.sameSite).toBe("lax");
+    expect(advanced.defaultCookieAttributes?.path).toBe("/");
+    expect(advanced.defaultCookieAttributes).not.toHaveProperty("domain");
     expect(advanced.useSecureCookies).toBe(true);
   });
 });

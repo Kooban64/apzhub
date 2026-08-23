@@ -39,16 +39,9 @@ test.describe("Organisation Admin block 2 — Teams / Roles / Products / Provisi
       timeout: 90_000,
     });
     await expect(page.getByTestId("organisation-admin-org-name")).toBeVisible();
-    await expect(page.getByTestId("organisation-admin-sidebar")).toContainText(
-      "Organisation Administration",
-    );
-
-    for (const id of ["teams", "roles", "products", "provisioning"] as const) {
-      await expect(page.getByTestId(`organisation-admin-nav-${id}`)).toHaveAttribute(
-        "data-implemented",
-        "true",
-      );
-    }
+    await expect(page.getByTestId("organisation-admin-nav-overview")).toBeVisible();
+    await expect(page.getByTestId("organisation-admin-nav-people")).toBeVisible();
+    await expect(page.getByTestId("organisation-admin-nav-teams")).toHaveCount(0);
 
     await page.goto("/organisation-admin/teams", { waitUntil: "domcontentloaded" });
     await expect(page.getByTestId("organisation-admin-teams")).toBeVisible({

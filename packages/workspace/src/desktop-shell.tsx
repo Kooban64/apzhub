@@ -7,6 +7,7 @@ import {
   type ActivityBarItem,
   type SidebarItem,
   type WorkbenchBottomTabId,
+  type WorkbenchRailSection,
   type WorkbenchShellLayoutState,
   type WorkbenchStatusBarProps,
 } from "@apzhub/ui";
@@ -55,6 +56,11 @@ export interface DesktopShellProps {
   onLayoutStateChange?: (state: WorkbenchShellLayoutState) => void;
   /** Hide the 52px activity rail (QEP uses a full product sidebar instead). */
   hideActivityRail?: boolean;
+  railVariant?: "icon" | "labeled";
+  railSections?: readonly WorkbenchRailSection[];
+  hideContextSidebar?: boolean;
+  hideBottomPanel?: boolean;
+  hideInspector?: boolean;
   /** Navy product sidebar (APZQEP). */
   sidebarTone?: "default" | "navy";
   inspectorDefaultCollapsed?: boolean;
@@ -219,6 +225,11 @@ export function DesktopShell({
   inspectorDefaultCollapsed = true,
   desktopMinWidth,
   hideActivityRail = false,
+  railVariant = "icon",
+  railSections,
+  hideContextSidebar = false,
+  hideBottomPanel = false,
+  hideInspector = false,
   sidebarTone = "default",
   inspectorContent,
   inspectorTitle = "Inspector",
@@ -393,11 +404,13 @@ export function DesktopShell({
       onActivityBarSelect={onActivityBarSelect}
       activityBarFooterItems={activityBarFooterItems}
       onActivityBarFooterSelect={onActivityBarFooterSelect}
+      railVariant={railVariant}
+      railSections={railSections}
       sidebarTitle={sidebarTitle}
       sidebarItems={sidebarItems}
       onSidebarSelect={onSidebarSelect}
       header={resolvedHeader}
-      inspector={inspector}
+      inspector={hideInspector ? undefined : inspector}
       inspectorDefaultCollapsed={inspectorDefaultCollapsed}
       inspectorExpandToken={inspectorExpandToken}
       bottomDefaultCollapsed={bottomDefaultCollapsed}
@@ -409,6 +422,11 @@ export function DesktopShell({
       mobileNav={mobileNav}
       desktopMinWidth={desktopMinWidth}
       hideActivityRail={hideActivityRail}
+      railVariant={railVariant}
+      railSections={railSections}
+      hideContextSidebar={hideContextSidebar}
+      hideBottomPanel={hideBottomPanel}
+      hideInspector={hideInspector}
       sidebarTone={sidebarTone}
     >
       {workspaceContent}

@@ -25,8 +25,10 @@ export const VERIFICATION_CAPABILITIES = [
   "browser_automation",
   "api_verification",
   "accessibility",
+  "unit_component",
   "sast",
   "dast",
+  "sca",
   "performance",
   "manual_verification",
 ] as const;
@@ -38,6 +40,7 @@ export type ExecutionSurface = (typeof EXECUTION_SURFACES)[number];
 export const INFRASTRUCTURE_TARGET_TYPES = [
   "ci_pipeline",
   "managed_runner",
+  "apzpen",
   "remote_host",
 ] as const;
 export type InfrastructureTargetType = (typeof INFRASTRUCTURE_TARGET_TYPES)[number];

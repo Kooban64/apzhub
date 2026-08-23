@@ -40,6 +40,9 @@ import {
 } from "@/lib/qep/report-pack-findings";
 
 import type { EnvVars } from "@/lib/env-vars";
+import { resolveTypstBinary } from "@/lib/shared/typst-binary";
+
+export { resolveTypstBinary };
 export const REPORT_PACK_SECURITY_TOOLS = [
   "trivy",
   "semgrep",
@@ -911,14 +914,6 @@ export function renderReportPackTypst(
   return template.replace(/\{\{(\w+)\}\}/g, (_m, key: string) => {
     return replacements[key] ?? "";
   });
-}
-
-export function resolveTypstBinary(env: EnvVars = process.env): string | undefined {
-  const configured = env.APZHUB_TYPST_BIN?.trim();
-  if (configured && existsSync(configured)) return configured;
-  const local = join(process.cwd(), "tooling/bin/typst");
-  if (existsSync(local)) return local;
-  return undefined;
 }
 
 function runTypstCompile(input: {

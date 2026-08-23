@@ -28,6 +28,7 @@ export type {
 export { WorkbenchShellLayout } from "./components/workbench-shell-layout";
 export type {
   WorkbenchBottomTabId,
+  WorkbenchRailSection,
   WorkbenchShellLayoutProps,
   WorkbenchShellLayoutState,
   WorkbenchStatusBarProps,

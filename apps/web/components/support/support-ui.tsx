@@ -3,6 +3,8 @@
 import { Button, Card, CardContent, CardHeader, CardTitle } from "@apzhub/ui";
 import { useCallback, useEffect, useId, useRef, type ReactNode } from "react";
 
+import { ProductPageHeader } from "@/components/shell/product-page-header";
+import { ProductWorkspaceContext } from "@/components/shell/product-workspace-context";
 import {
   formatBytes,
   formatSupportPriority,
@@ -29,46 +31,14 @@ export function PageShell({
   readonly breadcrumbs?: readonly string[];
   readonly children: ReactNode;
 }) {
-  const crumbs =
-    breadcrumbs && breadcrumbs.length > 0 ? breadcrumbs : [SUPPORT_PRODUCT_NAME, title];
-
   return (
-    <div className="flex flex-col gap-6 p-1" data-testid="support-page">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <p className="text-xs font-medium uppercase tracking-wide text-[var(--color-muted-foreground)]">
-            {SUPPORT_PRODUCT_NAME}
-          </p>
-          <nav
-            aria-label="Breadcrumb"
-            className="mt-1 text-xs text-[var(--color-muted-foreground)]"
-            data-testid="support-breadcrumbs"
-          >
-            <ol className="flex flex-wrap gap-1">
-              {crumbs.map((crumb, index) => (
-                <li
-                  key={`${crumb}-${index}`}
-                  className="inline-flex items-center gap-1"
-                >
-                  {index > 0 ? <span aria-hidden="true">/</span> : null}
-                  <span>{crumb}</span>
-                </li>
-              ))}
-            </ol>
-          </nav>
-          <h1 className="mt-1 text-2xl font-semibold text-[var(--color-foreground)]">
-            {title}
-          </h1>
-          {description ? (
-            <p className="mt-1 text-sm text-[var(--color-muted-foreground)]">
-              {description}
-            </p>
-          ) : null}
-        </div>
-        {actions ? (
-          <div className="flex flex-wrap items-center gap-2">{actions}</div>
-        ) : null}
-      </header>
+    <div className="flex flex-col gap-6" data-testid="support-page">
+      <ProductPageHeader
+        title={title}
+        description={description}
+        actions={actions}
+        breadcrumbs={breadcrumbs}
+      />
       {children}
     </div>
   );
@@ -106,13 +76,9 @@ export function SupportWorkspaceFrame({
       ) : null}
       <div className="min-w-0 flex-1 space-y-6">{children}</div>
       {context ? (
-        <aside
-          className="w-full shrink-0 space-y-4 rounded-lg border border-[var(--color-border)] bg-[var(--color-muted)]/10 p-4 lg:sticky lg:top-2 lg:w-auto lg:max-w-none"
-          data-testid="support-context-panel"
-          aria-label="APZ Support context"
-        >
+        <ProductWorkspaceContext testId="support-context-panel" label="Context">
           {context}
-        </aside>
+        </ProductWorkspaceContext>
       ) : null}
     </div>
   );

@@ -11,6 +11,9 @@ import {
 import type { ProjectStatus, TaskPriority, TaskStatus } from "@/lib/projects/types";
 import { useProjectsDocumentTitle } from "@/lib/projects/use-projects-document-title";
 
+import { ProductPageHeader } from "@/components/shell/product-page-header";
+import { ProductWorkspaceContext } from "@/components/shell/product-workspace-context";
+
 import { ProjectsProductivityChrome } from "./projects-productivity-chrome";
 
 export const PROJECTS_PRODUCT_NAME = "APZ Projects";
@@ -36,48 +39,14 @@ export function PageShell({
 }) {
   useProjectsDocumentTitle(documentTitle ?? title);
 
-  const crumbs =
-    breadcrumbs && breadcrumbs.length > 0
-      ? breadcrumbs
-      : [PROJECTS_PRODUCT_NAME, title];
-
   return (
-    <div className="flex flex-col gap-6 p-1" data-testid="projects-page">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <p className="text-xs font-medium uppercase tracking-wide text-[var(--color-muted-foreground)]">
-            {PROJECTS_PRODUCT_NAME}
-          </p>
-          <nav
-            aria-label="Breadcrumb"
-            className="mt-1 text-xs text-[var(--color-muted-foreground)]"
-            data-testid="projects-breadcrumbs"
-          >
-            <ol className="flex flex-wrap gap-1">
-              {crumbs.map((crumb, index) => (
-                <li
-                  key={`${crumb}-${index}`}
-                  className="inline-flex items-center gap-1"
-                >
-                  {index > 0 ? <span aria-hidden="true">/</span> : null}
-                  <span>{crumb}</span>
-                </li>
-              ))}
-            </ol>
-          </nav>
-          <h1 className="mt-1 text-2xl font-semibold text-[var(--color-foreground)]">
-            {title}
-          </h1>
-          {description ? (
-            <p className="mt-1 text-sm text-[var(--color-muted-foreground)]">
-              {description}
-            </p>
-          ) : null}
-        </div>
-        {actions ? (
-          <div className="flex flex-wrap items-center gap-2">{actions}</div>
-        ) : null}
-      </header>
+    <div className="flex flex-col gap-6" data-testid="projects-page">
+      <ProductPageHeader
+        title={title}
+        description={description}
+        actions={actions}
+        breadcrumbs={breadcrumbs}
+      />
       {children}
       {enableProductivityChrome ? <ProjectsProductivityChrome /> : null}
     </div>
@@ -93,19 +62,12 @@ export function ProjectsWorkspaceFrame({
   readonly context?: ReactNode;
 }) {
   return (
-    <div
-      className="flex flex-col gap-6 lg:flex-row lg:items-start"
-      data-testid="projects-workspace-frame"
-    >
-      <div className="min-w-0 flex-1 space-y-6">{children}</div>
+    <div className="flex flex-col gap-6" data-testid="projects-workspace-frame">
+      <div className="min-w-0 space-y-6">{children}</div>
       {context ? (
-        <aside
-          className="w-full shrink-0 space-y-4 rounded-lg border border-[var(--color-border)] bg-[var(--color-muted)]/10 p-4 lg:sticky lg:top-2 lg:w-72"
-          data-testid="projects-context-panel"
-          aria-label="APZ Projects context"
-        >
+        <ProductWorkspaceContext testId="projects-context-panel" label="Context">
           {context}
-        </aside>
+        </ProductWorkspaceContext>
       ) : null}
     </div>
   );
@@ -128,19 +90,14 @@ export function ContextSection({
   );
 }
 
-export function LoadingState({
-  label = "Loading APZ Projects…",
-}: {
-  readonly label?: string;
-}) {
+export function LoadingState({ label = "Loading" }: { readonly label?: string }) {
   return (
     <div
-      className="rounded-lg border border-[var(--color-border)] px-4 py-8 text-center text-sm text-[var(--color-muted-foreground)]"
+      className="h-24 animate-pulse rounded-lg bg-slate-100"
       data-testid="projects-loading"
       role="status"
-    >
-      {label}
-    </div>
+      aria-label={label}
+    />
   );
 }
 

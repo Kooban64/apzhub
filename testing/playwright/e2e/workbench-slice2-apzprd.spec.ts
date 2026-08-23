@@ -63,9 +63,9 @@ async function gotoProduct(
   }
 }
 
-async function openProductivity(page: import("@playwright/test").Page) {
-  await page.getByTestId("workbench-rail-productivity").click();
-  await expect(page.getByTestId("workbench-sidebar-prd-my-work")).toBeVisible({
+async function openProjects(page: import("@playwright/test").Page) {
+  await page.getByTestId("workbench-rail-projects").click();
+  await expect(page.getByTestId("workbench-main-workspace")).toBeVisible({
     timeout: 30_000,
   });
 }
@@ -78,7 +78,7 @@ test.describe("User Workbench Slice 2 — APZPRD", () => {
     await page.goto("/workspace/home", { waitUntil: "domcontentloaded" });
     await awaitShell(page);
 
-    await openProductivity(page);
+    await openProjects(page);
     await page.screenshot({
       path: `${EVIDENCE}/01-apzprd-my-work.png`,
       fullPage: true,
@@ -93,13 +93,9 @@ test.describe("User Workbench Slice 2 — APZPRD", () => {
 
     for (const product of PRD) {
       if (keys.has(product)) {
-        await expect(
-          page.getByTestId(`workbench-sidebar-prd-${product}`),
-        ).toBeVisible();
+        await expect(page.getByTestId(`workbench-rail-${product}`)).toBeVisible();
       } else {
-        await expect(page.getByTestId(`workbench-sidebar-prd-${product}`)).toHaveCount(
-          0,
-        );
+        await expect(page.getByTestId(`workbench-rail-${product}`)).toHaveCount(0);
       }
     }
 
@@ -202,9 +198,8 @@ test.describe("User Workbench Slice 2 — APZPRD", () => {
     };
     const keys = new Set(body.data?.entitlements?.productKeys ?? []);
 
-    await openProductivity(page);
     for (const product of PRD) {
-      const item = page.getByTestId(`workbench-sidebar-prd-${product}`);
+      const item = page.getByTestId(`workbench-rail-${product}`);
       if (keys.has(product)) {
         await expect(item).toBeVisible();
       } else {

@@ -60,7 +60,7 @@ export function DocumentsWorkspaceRouter({
           title={DOCUMENTS_PRODUCT_NAME}
           breadcrumbs={[DOCUMENTS_PRODUCT_NAME]}
         >
-          <LoadingState label="Checking product access…" />
+          <LoadingState />
         </PageShell>
       }
     >

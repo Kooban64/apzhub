@@ -14,7 +14,12 @@ import {
   getPlatformServiceGateway,
 } from "../gateway/bootstrap";
 import { jsonCollectionResponse, jsonDataResponse } from "../response";
-import { parseJsonBody, parsePathParam, parseQuery } from "../schemas/common";
+import {
+  parseJsonBody,
+  parsePathParam,
+  parseQuery,
+  resolvePageLimit,
+} from "../schemas/common";
 import {
   qepBaselineAddItemBodySchema,
   qepBaselineCompareBodySchema,
@@ -146,7 +151,7 @@ export async function handleListQepRequirements(
       projectId: query.projectId,
       status: query.status,
       includeArchived: query.includeArchived === "true",
-      limit: query.limit ?? query.perPage,
+      limit: resolvePageLimit(query),
       offset: query.offset,
     }),
   );
@@ -169,7 +174,7 @@ export async function handleSearchQepRequirements(
       q: query.q,
       projectId: query.projectId,
       includeArchived: query.includeArchived === "true",
-      limit: query.limit ?? query.perPage,
+      limit: resolvePageLimit(query),
       offset: query.offset,
     }),
   );
@@ -316,7 +321,7 @@ export async function handleListQepRequirementContentVersions(
   const gateway = await requireQepGateway();
   const result = await invoke(context, () =>
     gateway.qep.requirements.listVersions(context.serviceContext, id, {
-      limit: query.limit ?? query.perPage,
+      limit: resolvePageLimit(query),
       offset: query.offset,
     }),
   );
@@ -384,7 +389,7 @@ export async function handleListQepBaselines(
   const result = await invoke(context, () =>
     gateway.qep.requirements.listBaselines(context.serviceContext, {
       status: query.status,
-      limit: query.limit ?? query.perPage,
+      limit: resolvePageLimit(query),
       offset: query.offset,
     }),
   );
@@ -577,7 +582,7 @@ function parseRelationshipListQuery(searchParams: URLSearchParams) {
     ...query,
     conflictsOnly: query.conflictsOnly === "true" ? true : undefined,
     supersessionOnly: query.supersessionOnly === "true" ? true : undefined,
-    limit: query.limit ?? query.perPage,
+    limit: resolvePageLimit(query),
   };
 }
 

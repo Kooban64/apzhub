@@ -10,9 +10,7 @@ test.describe("SPR-001 acceptance", () => {
     });
 
     await page.goto("/login");
-    await expect(
-      page.getByRole("heading", { name: "Sign in to APZHUB" }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Sign in." })).toBeVisible();
     expect(errors).toEqual([]);
   });
 

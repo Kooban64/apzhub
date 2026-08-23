@@ -8,20 +8,22 @@ Isolated from the APZHUB portal and from the security / pen-test cluster.
 
 ## Services (inventory)
 
-| Service                | Profile     | Role                                     | Artefacts                |
-| ---------------------- | ----------- | ---------------------------------------- | ------------------------ |
-| `playwright-runner`    | `runners`   | Browser E2E                              | `quality/out/playwright` |
-| `vitest-runner`        | `runners`   | Unit / component                         | `quality/out/vitest`     |
-| `cypress-runner`       | `runners`   | E2E (optional)                           | `quality/out/cypress`    |
-| `selenium-hub` + nodes | `selenium`  | Classic WebDriver                        | —                        |
-| `axe-runner`           | `runners`   | Accessibility (Node host)                | `quality/out/axe`        |
-| `k6-runner`            | `runners`   | Performance / load                       | `quality/out/k6`         |
-| `lighthouse-runner`    | `runners`   | Web performance / a11y audits            | `quality/out/lighthouse` |
-| `pa11y-runner`         | `runners`   | CLI a11y (Node + `npx pa11y`)            | `quality/out/pa11y`      |
-| `jmeter-runner`        | `runners`   | Apache JMeter load                       | `quality/out/jmeter`     |
-| `newman-runner`        | `runners`   | Postman collections (Newman)             | `quality/out/newman`     |
-| `allure-runner`        | `reporting` | Allure report service (`127.0.0.1:5050`) | `quality/out/allure`     |
-| `sonar-runner`         | `sonar`     | SonarQube **Community Build** (heavy)    | `quality/out/sonar`      |
+Sell by **component profile**. Bundle aliases `runners` / `selenium` / `reporting` remain for existing hosts.
+
+| Service                | Component profile | Bundle alias | Role                                     | Artefacts                |
+| ---------------------- | ----------------- | ------------ | ---------------------------------------- | ------------------------ |
+| `playwright-runner`    | `qep-e2e`         | `runners`    | Browser E2E                              | `quality/out/playwright` |
+| `cypress-runner`       | `qep-e2e`         | `runners`    | E2E                                      | `quality/out/cypress`    |
+| `selenium-hub` + nodes | `qep-e2e`         | `selenium`   | Classic WebDriver                        | —                        |
+| `vitest-runner`        | `qep-unit`        | `runners`    | Unit / component                         | `quality/out/vitest`     |
+| `axe-runner`           | `qep-a11y`        | `runners`    | Accessibility (Node host)                | `quality/out/axe`        |
+| `pa11y-runner`         | `qep-a11y`        | `runners`    | CLI a11y                                 | `quality/out/pa11y`      |
+| `lighthouse-runner`    | `qep-a11y`        | `runners`    | Web performance / a11y audits            | `quality/out/lighthouse` |
+| `k6-runner`            | `qep-perf`        | `runners`    | Performance / load                       | `quality/out/k6`         |
+| `jmeter-runner`        | `qep-perf`        | `runners`    | Apache JMeter load                       | `quality/out/jmeter`     |
+| `newman-runner`        | `qep-api`         | `runners`    | Postman collections (Newman)             | `quality/out/newman`     |
+| `allure-runner`        | `qep-reporting`   | `reporting`  | Allure report service (`127.0.0.1:5050`) | `quality/out/allure`     |
+| `sonar-runner`         | `qep-codequality` | `sonar`      | SonarQube **Community Build** (heavy)    | `quality/out/sonar`      |
 
 ## Bring up
 
@@ -29,11 +31,15 @@ Isolated from the APZHUB portal and from the security / pen-test cluster.
 export APZTOOLS_ROOT=/home/ubuntu/apztools
 cd infrastructure/docker/clusters
 
+# One sold slice (preferred)
+./up-component.sh qep-e2e
+
+# Full quality bundle (compat with existing hosts)
 docker compose -f docker-compose.testing-cluster.yml -p apzqep-testing \
   --profile runners --profile selenium --profile reporting up -d
 
 # Optional heavy CE
-# docker compose -f docker-compose.testing-cluster.yml -p apzqep-testing --profile sonar up -d
+# ./up-component.sh qep-codequality
 ```
 
 ```bash

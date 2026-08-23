@@ -1,0 +1,38 @@
+manifestSchemaVersion: "1.0"
+id: axe
+name: axe Execution Adapter
+version: "1.0.0"
+kind: integration
+
+metadata:
+  category: quality-execution
+  description: Out-of-process axe-core adapter on the managed qep-a11y runner. Pa11y and Lighthouse are not v1 providers.
+  owner: APZHUB
+  tags:
+    - axe
+    - managed-runner
+    - qep-a11y
+
+dependencies:
+  platform: []
+
+integration:
+  type: oss-application
+  capabilities:
+    - health
+    - error-translation
+    - diagnostics
+    - accessibility-analysis
+    - evidence-publication
+
+health:
+  enabled: true
+
+documentation:
+  userVisible: false
+  engineBranding: hidden
+  adapterImplementation: QXT-009
+
+tests:
+  contract: in-progress
+  integration: planned

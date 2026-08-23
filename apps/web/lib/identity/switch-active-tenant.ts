@@ -7,6 +7,7 @@ import {
   getSharedTenantManagementService,
   validateUserTenantMembership,
 } from "@apzhub/platform-identity";
+import { listPlatformTenants } from "@apzhub/platform-identity/server";
 
 export type SwitchActiveTenantResult = {
   readonly userId: string;
@@ -60,6 +61,27 @@ export async function switchActiveTenant(input: {
 }
 
 export async function listActiveTenantMemberships(userId: string): Promise<
+  readonly {
+    readonly tenantId: string;
+    readonly name: string | null;
+    readonly isPrimary: boolean;
+    readonly status: string;
+  }[]
+> {
+  const memberships = await listActiveTenantMembershipIds(userId);
+  try {
+    const tenants = await listPlatformTenants();
+    const names = new Map(tenants.map((t) => [t.tenantId, t.name]));
+    return memberships.map((row) => ({
+      ...row,
+      name: names.get(row.tenantId)?.trim() || null,
+    }));
+  } catch {
+    return memberships.map((row) => ({ ...row, name: null }));
+  }
+}
+
+async function listActiveTenantMembershipIds(userId: string): Promise<
   readonly {
     readonly tenantId: string;
     readonly isPrimary: boolean;

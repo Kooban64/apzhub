@@ -107,3 +107,8 @@ export {
   isPipelineProviderKind,
   isPipelineRunStatus,
 } from "@apzhub/testing-contracts";
+
+export {
+  buildPlanPipelineVariables,
+  type PlanCiPipelineVariables,
+} from "./plan-dispatch";

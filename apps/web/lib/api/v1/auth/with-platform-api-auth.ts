@@ -31,6 +31,9 @@ export interface PlatformApiRequestContext {
   readonly tracing: PlatformApiTracingContext;
   readonly session: EnrichedValidatedSession;
   readonly serviceContext: ServiceRequestContext;
+  /** C5 Product Access snapshot for this request (org ∩ user). */
+  readonly productAccess?:
+    import("@/lib/commercial/resolve-entitlements").TenantEntitlementSnapshot | null;
 }
 
 export type PlatformApiRouteHandler = (
@@ -110,10 +113,27 @@ export function withPlatformApiAuth(
         return NextResponse.json(createTrafficDeniedBody(), traffic.init);
       }
 
+      let productAccess:
+        | import("@/lib/commercial/resolve-entitlements").TenantEntitlementSnapshot
+        | null = null;
+      if (tenantId && session.user.id) {
+        const { resolveTenantEntitlementsDurable } =
+          await import("@/lib/commercial/resolve-entitlements");
+        try {
+          productAccess = await resolveTenantEntitlementsDurable({
+            organisationId: tenantId,
+            userId: session.user.id,
+          });
+        } catch {
+          productAccess = null;
+        }
+      }
+
       const context: PlatformApiRequestContext = {
         tracing,
         session,
         serviceContext,
+        productAccess,
       };
 
       // SPR-APZPRD-002-B — commercial product gate for Projects APIs.

@@ -1,8 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { sanitizeAuthCallbackUrl } from "@apzhub/auth/callback-url";
 import { resolveMiddlewareSession } from "@apzhub/auth/middleware-session";
 
 import { applyMarketingHostRewrite } from "./lib/marketing/host-rewrite";
+import { isApprovedApplicationHost } from "./lib/marketing/commercial-hosts";
 import {
   enforceTrafficGovernance,
   shouldApplyLawTrafficGovernance,
@@ -13,6 +15,9 @@ const publicPaths = [
   "/",
   "/pricing",
   "/marketplace",
+  "/configure",
+  "/selection",
+  "/account",
   "/build",
   "/onboarding",
   "/checkout",
@@ -39,6 +44,10 @@ const publicPaths = [
 
 function isPublicPath(pathname: string): boolean {
   if (pathname.startsWith("/api/auth") || pathname.startsWith("/legal/")) {
+    return true;
+  }
+
+  if (pathname === "/robots.txt" || pathname === "/sitemap.xml") {
     return true;
   }
 
@@ -112,6 +121,13 @@ async function applySharedTrafficGovernance(
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  if (!isApprovedApplicationHost(request.headers.get("host"))) {
+    return new NextResponse("Unknown host", {
+      status: 404,
+      headers: { "content-type": "text/plain; charset=utf-8" },
+    });
+  }
+
   const trafficResponse = await applySharedTrafficGovernance(request);
   if (trafficResponse) {
     return trafficResponse;
@@ -131,7 +147,8 @@ export async function middleware(request: NextRequest) {
   const sessionResult = await resolveMiddlewareSession(request);
   if (sessionResult.kind === "none") {
     const loginUrl = new URL("/login", request.url);
-    loginUrl.searchParams.set("callbackUrl", pathname);
+    const intended = `${pathname}${request.nextUrl.search}`;
+    loginUrl.searchParams.set("callbackUrl", sanitizeAuthCallbackUrl(intended));
     return NextResponse.redirect(loginUrl);
   }
   // Transient get-session failures (rate limit / 5xx / hairpin): keep cookies

@@ -1,0 +1,40 @@
+manifestSchemaVersion: "1.0"
+id: newman
+name: Newman Execution Adapter
+version: "1.0.0"
+kind: integration
+
+metadata:
+  category: quality-execution
+  description: Out-of-process Newman adapter. Collections are referenced, not stored as a QEP SoR.
+  owner: APZHUB
+  tags:
+    - newman
+    - managed-runner
+    - qep-api
+
+dependencies:
+  platform: []
+
+integration:
+  type: oss-application
+  capabilities:
+    - health
+    - error-translation
+    - diagnostics
+    - api-execution
+    - collection-report
+    - evidence-publication
+
+health:
+  enabled: true
+
+documentation:
+  userVisible: false
+  engineBranding: hidden
+  supportedEngineVersionMin: "Newman 6"
+  adapterImplementation: QXT-008
+
+tests:
+  contract: in-progress
+  integration: planned

@@ -61,7 +61,10 @@ describe("F14 token health + routes", () => {
   });
 
   it("builds portfolio deep links", () => {
-    expect(QEP_PORTFOLIO_ROUTES.byProject("qproj-1")).toContain("projectId=qproj-1");
+    expect(QEP_PORTFOLIO_ROUTES.byProject("qproj-1")).toBe(
+      "/workspace/qep/applications/qproj-1",
+    );
+    expect(isQepPortfolioRoute("/workspace/qep/applications")).toBe(true);
     expect(isQepPortfolioRoute("/workspace/qep/portfolio")).toBe(true);
   });
 

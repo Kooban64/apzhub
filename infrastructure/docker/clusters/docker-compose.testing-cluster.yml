@@ -1,10 +1,16 @@
 # APZQEP quality tools cluster — CE / OSS only
 # Host: ${APZTOOLS_ROOT}/quality → /work
-# Usage:
+# Sell by component (compose profile). Bundle aliases kept for existing hosts.
+#   qep-e2e | qep-unit | qep-a11y | qep-perf | qep-api | qep-reporting | qep-codequality
+#   runners = all quality tools except sonar (compat)
+# Usage (one slice):
+#   docker compose -f docker-compose.testing-cluster.yml -p apzqep-testing \
+#     --profile qep-e2e up -d
+# Bundle (compat):
 #   docker compose -f docker-compose.testing-cluster.yml -p apzqep-testing \
 #     --profile runners --profile selenium --profile reporting up -d
 # Heavy optional:
-#   --profile sonar
+#   --profile sonar   # or --profile qep-codequality
 
 name: apzqep-testing
 
@@ -22,17 +28,17 @@ x-sleep: &sleep
 services:
   playwright-runner:
     image: mcr.microsoft.com/playwright:v1.62.1-jammy
-    profiles: ["runners"]
+    profiles: ["runners", "qep-e2e"]
     <<: *sleep
 
   vitest-runner:
     image: node:24-bookworm
-    profiles: ["runners"]
+    profiles: ["runners", "qep-unit"]
     <<: *sleep
 
   cypress-runner:
     image: cypress/included:15.20.0
-    profiles: ["runners"]
+    profiles: ["runners", "qep-e2e"]
     entrypoint: ["sleep", "infinity"]
     working_dir: /work
     <<: *apztools
@@ -40,12 +46,12 @@ services:
 
   selenium-hub:
     image: selenium/hub:4.46.0
-    profiles: ["selenium"]
+    profiles: ["selenium", "qep-e2e"]
     networks: [testing_net]
 
   selenium-chrome:
     image: selenium/node-chrome:4.46.0
-    profiles: ["selenium"]
+    profiles: ["selenium", "qep-e2e"]
     depends_on: [selenium-hub]
     shm_size: 2gb
     environment:
@@ -54,7 +60,7 @@ services:
 
   k6-runner:
     image: grafana/k6:2.1.0
-    profiles: ["runners"]
+    profiles: ["runners", "qep-perf"]
     entrypoint: ["sleep"]
     command: ["infinity"]
     working_dir: /work
@@ -63,13 +69,13 @@ services:
 
   axe-runner:
     image: node:24-bookworm
-    profiles: ["runners"]
+    profiles: ["runners", "qep-a11y"]
     <<: *sleep
 
   # --- Web perf / a11y / API / load (CE) ---
   lighthouse-runner:
     image: femtopixel/google-lighthouse:v12.2.1
-    profiles: ["runners"]
+    profiles: ["runners", "qep-a11y"]
     entrypoint: ["sleep"]
     command: ["infinity"]
     working_dir: /work
@@ -78,12 +84,12 @@ services:
 
   pa11y-runner:
     image: node:24-bookworm
-    profiles: ["runners"]
+    profiles: ["runners", "qep-a11y"]
     <<: *sleep
 
   jmeter-runner:
     image: justb4/jmeter:5.5
-    profiles: ["runners"]
+    profiles: ["runners", "qep-perf"]
     entrypoint: ["sleep"]
     command: ["infinity"]
     working_dir: /work
@@ -92,7 +98,7 @@ services:
 
   newman-runner:
     image: postman/newman:6-alpine
-    profiles: ["runners"]
+    profiles: ["runners", "qep-api"]
     entrypoint: ["sleep"]
     command: ["infinity"]
     working_dir: /work
@@ -101,7 +107,7 @@ services:
 
   allure-runner:
     image: frankescobar/allure-docker-service:2.27.0
-    profiles: ["reporting"]
+    profiles: ["reporting", "qep-reporting"]
     environment:
       CHECK_RESULTS_EVERY_SECONDS: NONE
       KEEP_HISTORY: 1
@@ -115,7 +121,7 @@ services:
   # SonarQube Community Build (heavy — optional profile)
   sonar-runner:
     image: sonarqube:25.1.0.102122-community
-    profiles: ["sonar"]
+    profiles: ["sonar", "qep-codequality"]
     environment:
       SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: "true"
     ports:

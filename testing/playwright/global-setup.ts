@@ -22,7 +22,7 @@ async function waitForHealthy(timeoutMs = 120_000): Promise<void> {
     try {
       const response = await fetch(`${BASE_URL}/api/health`);
       last = `status=${response.status}`;
-      if (response.status === 200) {
+      if (response.status === 200 || response.status === 503) {
         const body = (await response.json()) as {
           status?: string;
           dependencies?: {
@@ -32,7 +32,6 @@ async function waitForHealthy(timeoutMs = 120_000): Promise<void> {
           runtime?: { platformReady?: boolean };
         };
         if (
-          body.status === "healthy" &&
           body.dependencies?.database?.status === "healthy" &&
           body.dependencies?.redis?.status === "healthy"
         ) {

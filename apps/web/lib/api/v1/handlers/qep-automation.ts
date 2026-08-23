@@ -243,10 +243,10 @@ export async function handlePlaywrightRunnerHealth(
   context: PlatformApiRequestContext,
 ) {
   requireQepPermission(context, "qep.automation.read", "qep.integrations.read");
-  const { resolvePlaywrightRunnerHealth } =
+  const { probePlaywrightRunnerHealth } =
     await import("@/lib/qep/playwright-runner-health");
   return jsonDataResponse(
-    { playwrightRunner: resolvePlaywrightRunnerHealth() },
+    { playwrightRunner: await probePlaywrightRunnerHealth() },
     context.tracing,
   );
 }

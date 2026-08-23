@@ -1,49 +1,78 @@
-import Link from "next/link";
+"use client";
+
+import { useEffect, useState } from "react";
+
+import { V3AcquisitionProgress } from "@/components/marketing/v3-landing/v3-acquisition-progress";
+import { v3ProductLabel } from "@/components/marketing/v3-landing/v3-commercial-labels";
 
 export default function AdminWelcomePage() {
+  const [productKeys, setProductKeys] = useState<string[] | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        const res = await fetch("/api/v1/commerce/provisioning/status");
+        if (!res.ok) {
+          if (!cancelled) setProductKeys([]);
+          return;
+        }
+        const body = (await res.json()) as { data?: { productKeys?: string[] } };
+        if (!cancelled) setProductKeys(body.data?.productKeys ?? []);
+      } catch {
+        if (!cancelled) setProductKeys([]);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   return (
-    <div
-      className="mx-auto max-w-lg px-4 py-16 sm:px-8"
-      data-testid="onboarding-welcome"
-    >
-      <h1 className="font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight">
-        Welcome to APZ
-      </h1>
-      <p className="mt-3 text-sm text-[var(--color-muted-foreground)]">
-        Your workspace is ready.
-      </p>
-      <div className="mt-8 space-y-4 text-sm">
-        <div>
-          <p className="font-medium">APZPRD</p>
-          <p className="text-[var(--color-muted-foreground)]">
-            Productivity — access what your organisation has assigned to you
+    <div data-testid="onboarding-welcome">
+      <section className="px-4 pt-16 pb-12 sm:px-6 sm:pt-20 lg:px-8 lg:pt-24">
+        <div className="mx-auto max-w-3xl">
+          <V3AcquisitionProgress current="complete" />
+          <p className="mt-8 text-xs font-semibold tracking-[0.2em] text-[var(--v3-primary)] uppercase">
+            Welcome
+          </p>
+          <h1 className="mt-4 text-4xl font-bold tracking-tight text-[var(--v3-navy)] sm:text-5xl">
+            Welcome to your organisation.
+          </h1>
+          <p className="mt-6 text-base leading-7 text-[var(--v3-slate-dark)]">
+            This is your entry into APZHUB. Only products that are actually active are
+            listed.
           </p>
         </div>
-        <div>
-          <p className="font-medium">APZQEP</p>
-          <p className="text-[var(--color-muted-foreground)]">Quality Engineering</p>
+      </section>
+      <section className="px-4 pb-20 sm:px-6 lg:px-8 lg:pb-24">
+        <div className="v3-card mx-auto max-w-3xl p-8 sm:p-10">
+          {productKeys && productKeys.length > 0 ? (
+            <ul className="space-y-3">
+              {productKeys.map((key) => (
+                <li key={key} className="text-[var(--v3-navy)]">
+                  {v3ProductLabel(key)}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-[var(--v3-slate-dark)]">
+              {productKeys === null
+                ? "Checking what you can access…"
+                : "No products are reported as active yet. Continue to APZHUB — access is based on your organisation, not this list."}
+            </p>
+          )}
+          <div className="mt-10">
+            <a
+              href="/workspace/home"
+              className="v3-landing-btn-primary"
+              data-testid="welcome-enter-workspace"
+            >
+              Continue to APZHUB
+            </a>
+          </div>
         </div>
-        <div>
-          <p className="font-medium">APZPEN</p>
-          <p className="text-[var(--color-muted-foreground)]">Security Testing</p>
-        </div>
-      </div>
-      <div className="mt-10 flex flex-wrap gap-3">
-        <Link
-          href="/workspace/home"
-          className="rounded-[var(--marketing-radius-control,0.5rem)] bg-[var(--color-primary)] px-5 py-2.5 text-sm font-medium text-[var(--color-primary-foreground)]"
-          data-testid="welcome-enter-workspace"
-        >
-          Enter Workspace
-        </Link>
-        <Link
-          href="/onboarding/team"
-          className="rounded-[var(--marketing-radius-control,0.5rem)] border border-[var(--color-border)] px-5 py-2.5 text-sm"
-          data-testid="welcome-get-started"
-        >
-          Invite team
-        </Link>
-      </div>
+      </section>
     </div>
   );
 }

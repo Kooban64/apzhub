@@ -1,16 +1,13 @@
 /**
  * Access-driven User Workbench activity rail.
- * Groups APZPRD products under Productivity; omits products without effective access.
+ * Individual entitled Products — never a catalogue of inaccessible items.
  */
 
 import type { ActivityBarItem, SidebarItem } from "@apzhub/ui";
 
 import type { ProductKey } from "@/lib/commercial/catalogue";
 
-import {
-  composeProductContextSidebar,
-  composeProductivityLauncherSidebar,
-} from "./compose-apzprd-sidebars";
+import { composeProductContextSidebar } from "./compose-apzprd-sidebars";
 import { composePenContextSidebar } from "./compose-pen-sidebars";
 import { composeQepContextSidebar } from "./compose-qep-sidebars";
 
@@ -105,36 +102,25 @@ export const PRODUCTIVITY_PRODUCTS: readonly RailProductMeta[] = [
   },
 ];
 
+export type WorkbenchRailSection = {
+  readonly id: "home" | "work" | "quality" | "security";
+  readonly label: string | null;
+  readonly items: readonly ActivityBarItem[];
+};
+
 export type WorkbenchRailModel = {
   readonly primary: readonly ActivityBarItem[];
+  readonly sections: readonly WorkbenchRailSection[];
   readonly footer: readonly ActivityBarItem[];
   readonly productivityProducts: readonly RailProductMeta[];
   readonly sidebarTitle: string;
   readonly contextSidebarItems: readonly SidebarItem[];
   readonly mode:
-    | "home"
-    | "productivity-launcher"
-    | "product"
-    | "quality"
-    | "security"
-    | "source"
-    | "search"
-    | "notifications"
-    | "other";
+    "home" | "product" | "quality" | "security" | "source" | "organisation" | "other";
 };
 
 function hasProduct(effective: ReadonlySet<string>, key: ProductKey): boolean {
   return effective.has(key);
-}
-
-function isProductivityNavItem(item: ActivityBarItem): boolean {
-  return PRODUCTIVITY_PRODUCTS.some((p) => p.match(item.id, item.label));
-}
-
-function isAdminOrOps(item: ActivityBarItem): boolean {
-  return /admin|operation|observ|config|identity|metric|billing|console/i.test(
-    `${item.id} ${item.label}`,
-  );
 }
 
 /**
@@ -147,83 +133,66 @@ export function composeWorkbenchRail(input: {
   readonly effectiveProducts: readonly string[];
   readonly pathname: string;
   readonly activeRailId?: string;
-  /** Independent Source Workspace access (source.read) — not implied by QEP. */
   readonly hasSourceAccess?: boolean;
-  /** Effective session permissions — used to filter QEP IA. */
   readonly permissions?: readonly string[];
+  readonly canAdministerOrganisation?: boolean;
 }): WorkbenchRailModel {
   const effective = new Set(input.effectiveProducts);
   const productivityProducts = PRODUCTIVITY_PRODUCTS.filter((p) =>
     hasProduct(effective, p.key),
   );
 
-  const hasQep =
-    hasProduct(effective, "qep") ||
-    input.activityBarItems.some((i) =>
-      /qep|quality|testing/i.test(`${i.id} ${i.label}`),
-    );
-  const hasPen =
-    hasProduct(effective, "pentest") ||
-    input.pathname.startsWith("/apzpen") ||
-    input.pathname.startsWith("/workspace/pen") ||
-    input.activityBarItems.some((i) =>
-      /pen|security|pentest/i.test(`${i.id} ${i.label}`),
-    );
+  const hasQep = hasProduct(effective, "qep");
+  const hasPen = hasProduct(effective, "pentest");
   const hasSourceEntitlement = input.hasSourceAccess === true;
-  const showSourceRail =
-    hasSourceEntitlement || input.pathname.startsWith("/workspace/source");
+  /* Source is product-internal (QEP/PEN), not an APZHUB Hub destination. */
 
   const path = input.pathname;
   const onHome = path === "/workspace/home" || path === "/workspace/home/";
   const onMyWorkQueues =
     path === "/workspace/my-work" || path.startsWith("/workspace/my-work/");
-  const onProductivityProduct = productivityProducts.some((p) =>
-    path.startsWith(p.href),
-  );
+  const currentProduct = productivityProducts.find((p) => path.startsWith(p.href));
+  const onProductivityProduct = Boolean(currentProduct);
   const onQep =
     path.startsWith("/workspace/qep") || path.startsWith("/workspace/testing");
   const onPen = path.startsWith("/apzpen") || path.startsWith("/workspace/pen");
   const onSource = path.startsWith("/workspace/source");
-  const onSearch = path.startsWith("/workspace/search");
-  const onNotifications = path.startsWith("/workspace/notifications");
+  const onOrgAdmin =
+    path === "/organisation-admin" || path.startsWith("/organisation-admin/");
 
   const activeId =
     input.activeRailId ??
     (onHome
       ? "home"
-      : onMyWorkQueues
-        ? "productivity"
-        : onProductivityProduct
-          ? "productivity"
-          : onQep
-            ? "quality"
-            : onPen
-              ? "security"
-              : onSource
-                ? "source"
-                : onSearch
-                  ? "search"
-                  : onNotifications
-                    ? "notifications"
-                    : "home");
+      : currentProduct
+        ? currentProduct.key
+        : onQep
+          ? "quality"
+          : onPen
+            ? "security"
+            : onSource
+              ? "source"
+              : onOrgAdmin
+                ? "org-admin"
+                : "home");
 
   const primary: ActivityBarItem[] = [
     {
       id: "home",
-      label: "Home / My Work",
+      label: "Home",
       icon: "house",
       active: activeId === "home",
-      ariaLabel: "Home / My Work",
+      ariaLabel: "Home",
     },
   ];
 
-  if (productivityProducts.length > 0) {
+  for (const product of productivityProducts) {
     primary.push({
-      id: "productivity",
-      label: "Productivity",
-      icon: "layout-grid",
-      active: activeId === "productivity",
-      ariaLabel: "Productivity",
+      id: product.key,
+      label: product.label,
+      icon: product.icon,
+      active: activeId === product.key,
+      ariaLabel: product.label,
     });
   }
 
@@ -240,59 +209,62 @@ export function composeWorkbenchRail(input: {
   if (hasPen) {
     primary.push({
       id: "security",
-      label: "Security",
+      label: "APZPEN",
       icon: "shield",
       active: activeId === "security",
-      ariaLabel: "Security",
+      ariaLabel: "APZPEN",
     });
   }
 
-  if (showSourceRail) {
-    primary.push({
-      id: "source",
-      label: "Source",
-      icon: "code-2",
-      active: activeId === "source",
-      ariaLabel: "Source",
-    });
-  }
-
-  primary.push(
+  const sections: WorkbenchRailSection[] = [
     {
-      id: "search",
-      label: "Search",
-      icon: "search",
-      active: activeId === "search",
-      ariaLabel: "Search",
+      id: "home",
+      label: null,
+      items: primary.filter((item) => item.id === "home"),
     },
-    {
-      id: "notifications",
-      label: "Notifications",
-      icon: "bell",
-      active: activeId === "notifications",
-      ariaLabel: "Notifications",
-    },
-  );
-
-  const moreCandidates = input.activityBarItems.filter(
-    (i) =>
-      !isProductivityNavItem(i) &&
-      !/home|search|notif|qep|quality|testing|source|pen|security/i.test(
-        `${i.id} ${i.label}`,
-      ) &&
-      !isAdminOrOps(i),
-  );
-  if (moreCandidates.length > 0) {
-    primary.push({
-      id: "more",
-      label: "More",
-      icon: "ellipsis",
-      active: activeId === "more",
-      ariaLabel: "More",
+  ];
+  if (productivityProducts.length > 0) {
+    sections.push({
+      id: "work",
+      label: "Work",
+      items: primary.filter((item) =>
+        productivityProducts.some((product) => product.key === item.id),
+      ),
+    });
+  }
+  if (hasQep) {
+    sections.push({
+      id: "quality",
+      label: "Quality",
+      items: primary.filter((item) => item.id === "quality"),
+    });
+  }
+  if (hasPen) {
+    sections.push({
+      id: "security",
+      label: "Security",
+      items: primary.filter((item) => item.id === "security"),
     });
   }
 
-  const footer: ActivityBarItem[] = [
+  const footer: ActivityBarItem[] = [];
+  if (input.canAdministerOrganisation) {
+    footer.push({
+      id: "org-admin",
+      label: "Organisation",
+      icon: "building-2",
+      active: activeId === "org-admin",
+      ariaLabel: "Organisation",
+    });
+  }
+  footer.push(
+    {
+      id: "help",
+      label: "Help",
+      icon: "circle-help",
+      active: false,
+      ariaLabel: "Help",
+    },
     {
       id: "settings",
       label: "Settings",
@@ -302,70 +274,34 @@ export function composeWorkbenchRail(input: {
         path.startsWith("/workspace/settings"),
       ariaLabel: "Settings",
     },
-    {
-      id: "account",
-      label: "Account",
-      icon: "user",
-      active: false,
-      ariaLabel: "Account",
-    },
-  ];
+  );
 
   let mode: WorkbenchRailModel["mode"] = "other";
-  let sidebarTitle = "WORKSPACE";
+  let sidebarTitle = "APZHUB";
   let contextSidebarItems: SidebarItem[] = [...input.sidebarItems];
 
-  // Explicit Productivity rail click always shows the launcher (Owner Slice 2).
-  const explicitProductivityClick = input.activeRailId === "productivity";
-
-  if (explicitProductivityClick || (activeId === "productivity" && onMyWorkQueues)) {
-    mode = "productivity-launcher";
-    sidebarTitle = "PRODUCTIVITY";
-    contextSidebarItems = [
-      ...composeProductivityLauncherSidebar({
-        pathname: path,
-        products: productivityProducts,
-      }),
-    ];
-  } else if (activeId === "productivity" && !onProductivityProduct) {
-    mode = "productivity-launcher";
-    sidebarTitle = "PRODUCTIVITY";
-    contextSidebarItems = [
-      ...composeProductivityLauncherSidebar({
-        pathname: path,
-        products: productivityProducts,
-      }),
-    ];
-  } else if (activeId === "home" || onHome) {
+  if (activeId === "home" || onHome) {
     mode = "home";
-    sidebarTitle = "MY WORK";
+    sidebarTitle = "APZHUB";
+    contextSidebarItems = [];
+  } else if (onMyWorkQueues) {
+    mode = "home";
+    sidebarTitle = "APZHUB";
     contextSidebarItems = [
-      { id: "nav-home", label: "Home", icon: "house", active: onHome },
+      { id: "nav-home", label: "Home", icon: "house", active: false },
       {
         id: "nav-assigned",
-        label: "Assigned to Me",
+        label: "Assigned work",
         icon: "user-check",
-        active: onMyWorkQueues,
-      },
-      {
-        id: "nav-activity",
-        label: "Activity",
-        icon: "activity",
-        active: path.startsWith("/workspace/activity"),
+        active: true,
       },
     ];
-  } else if (onProductivityProduct) {
+  } else if (currentProduct || (onProductivityProduct && currentProduct)) {
     mode = "product";
-    const current = productivityProducts.find((p) => path.startsWith(p.href));
-    sidebarTitle = current?.label.toUpperCase() ?? "PRODUCTIVITY";
-    contextSidebarItems = current
-      ? [...composeProductContextSidebar(current.key, path)]
-      : [
-          ...composeProductivityLauncherSidebar({
-            pathname: path,
-            products: productivityProducts,
-          }),
-        ];
+    sidebarTitle = currentProduct?.label.toUpperCase() ?? "PRODUCT";
+    contextSidebarItems = currentProduct
+      ? [...composeProductContextSidebar(currentProduct.key, path)]
+      : [];
   } else if (activeId === "quality" || onQep) {
     mode = "quality";
     sidebarTitle = "APZQEP";
@@ -378,7 +314,7 @@ export function composeWorkbenchRail(input: {
     ];
   } else if (activeId === "security" || onPen) {
     mode = "security";
-    sidebarTitle = "SECURITY";
+    sidebarTitle = "APZPEN";
     contextSidebarItems = [
       ...composePenContextSidebar(path, {
         hasSourceAccess: hasSourceEntitlement,
@@ -386,7 +322,7 @@ export function composeWorkbenchRail(input: {
     ];
   } else if (activeId === "source" || onSource) {
     mode = "source";
-    sidebarTitle = "EXPLORER";
+    sidebarTitle = "SOURCE";
     contextSidebarItems = [
       {
         id: "source-repos",
@@ -403,16 +339,15 @@ export function composeWorkbenchRail(input: {
         active: path.startsWith("/workspace/source/changes"),
       },
     ];
-  } else if (activeId === "search" || onSearch) {
-    mode = "search";
-    sidebarTitle = "SEARCH";
-  } else if (activeId === "notifications" || onNotifications) {
-    mode = "notifications";
-    sidebarTitle = "NOTIFICATIONS";
+  } else if (activeId === "org-admin" || onOrgAdmin) {
+    mode = "organisation";
+    sidebarTitle = "ORGANISATION";
+    contextSidebarItems = [];
   }
 
   return {
     primary,
+    sections,
     footer,
     productivityProducts,
     sidebarTitle,

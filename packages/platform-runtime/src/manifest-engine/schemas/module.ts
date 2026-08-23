@@ -23,7 +23,9 @@ export const moduleCapabilityManifestSchema = z
     module: z
       .object({
         category: z.string().optional(),
-        status: z.enum(["enabled", "disabled", "maintenance"]).optional(),
+        status: z
+          .enum(["enabled", "disabled", "maintenance", "active", "stub"])
+          .optional(),
         description: z.string().optional(),
       })
       .strict()

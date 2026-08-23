@@ -60,10 +60,13 @@ describe("Phase 4 Executions list", () => {
 
   it("renders status and result as independent columns", async () => {
     render(wrap(<QepPhase4ExecutionsView pathname="/workspace/qep/test-execution" />));
-    expect(await screen.findByTestId("qep-executions")).toBeTruthy();
+    expect(await screen.findByTestId("qep-execution-status")).toBeTruthy();
+    expect(screen.getByTestId("qep-executions")).toBeTruthy();
     expect(screen.getByTestId("qep-execution-status").textContent).toMatch(
       /Completed/i,
     );
-    expect(screen.getByTestId("qep-execution-result").textContent).toMatch(/Fail/i);
+    expect(screen.getByTestId("qep-execution-result-cell").textContent).toMatch(
+      /Fail/i,
+    );
   });
 });

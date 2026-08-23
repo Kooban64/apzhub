@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  accountPath,
   buildPathWithCart,
   commerceCartFromSearchParams,
   commerceCartToQuery,
   parseCommerceCart,
+  registerPath,
   togglePackageInCart,
 } from "./commerce-cart";
 
@@ -52,5 +54,16 @@ describe("commerce-cart v2", () => {
     expect(second.packageIds).toEqual(["pkg.apzqep.starter", "pkg.apzpen.starter"]);
     const third = togglePackageInCart(second, "pkg.apzqep.starter");
     expect(third.packageIds).toEqual(["pkg.apzpen.starter"]);
+  });
+
+  it("uses /account as the commercial registration entry", () => {
+    const cart = {
+      packageIds: ["pkg.apzqep.starter"],
+      planId: "plan.business" as const,
+      seats: 1,
+    };
+    expect(accountPath(cart)).toContain("/account?");
+    expect(registerPath(cart)).toBe(accountPath(cart));
+    expect(registerPath(cart)).not.toContain("/register");
   });
 });

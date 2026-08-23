@@ -53,7 +53,7 @@ export const MARKETING_SITES: Record<MarketingSiteId, MarketingSiteConfig> = {
     id: "hub",
     brand: "APZ",
     tagline: "Productivity · Quality · Security",
-    publicHosts: ["apzhub.apzportal.apzor.com", "localhost", "127.0.0.1"],
+    publicHosts: ["apzhub.com", "apzhub.apzportal.apzor.com", "localhost", "127.0.0.1"],
     pathPrefix: "",
     primaryCta: { href: "/register", label: "Get Started" },
     secondaryCta: { href: "/products", label: "Explore Products" },
@@ -152,8 +152,10 @@ export function resolveMarketingSiteFromHost(
   hostHeader: string | null | undefined,
 ): MarketingSiteId {
   const host = (hostHeader ?? "").split(":")[0]?.toLowerCase() ?? "";
-  if (host.startsWith("apzqa.") || host.startsWith("apzqep.")) return "qa";
-  if (host.startsWith("apzpentest.")) return "pentest";
+  if (host === "apzqa.apzportal.apzor.com" || host === "apzqep.apzportal.apzor.com") {
+    return "qa";
+  }
+  if (host === "apzpentest.apzportal.apzor.com") return "pentest";
   for (const site of Object.values(MARKETING_SITES)) {
     if (site.id === "hub") continue;
     if (site.publicHosts.some((h) => host === h)) return site.id;

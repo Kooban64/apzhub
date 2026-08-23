@@ -103,17 +103,6 @@ export function WorkbenchAccountMenu({
               Organisation Administration
             </Link>
           ) : null}
-          {showOrgAdmin ? (
-            <Link
-              href="/organisation-admin/products"
-              role="menuitem"
-              className="block px-3 py-1.5 text-xs hover:bg-[var(--color-muted)]"
-              data-testid="workbench-account-marketplace"
-              onClick={() => setOpen(false)}
-            >
-              Marketplace
-            </Link>
-          ) : null}
           {showPlatformAdmin ? (
             <Link
               href="/platform-admin"

@@ -48,6 +48,7 @@ export function ProductSwitcher({ className = "" }: { readonly className?: strin
   const q = useQuery({
     queryKey: ["me", "home-context", "product-switcher"],
     queryFn: fetchEntitlements,
+    staleTime: 30_000,
   });
 
   const products = [...(q.data?.productKeys ?? [])].sort();

@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 
 type TenantMembership = {
   readonly tenantId: string;
+  readonly name: string | null;
   readonly isPrimary: boolean;
   readonly status: string;
 };
@@ -42,6 +43,7 @@ export function TenantSwitcher({ className = "" }: { readonly className?: string
       setOpen(false);
       await qc.invalidateQueries({ queryKey: ["me"] });
       await qc.invalidateQueries({ queryKey: ["org"] });
+      await qc.invalidateQueries({ queryKey: ["organisation-admin"] });
       router.refresh();
     },
   });
@@ -58,16 +60,18 @@ export function TenantSwitcher({ className = "" }: { readonly className?: string
   const memberships = q.data?.memberships ?? [];
   const active =
     q.data?.activeTenantId ?? memberships.find((m) => m.isPrimary)?.tenantId ?? null;
+  const activeMembership = memberships.find((m) => m.tenantId === active);
+  const activeLabel = activeMembership?.name?.trim() || "Organisation";
 
   if (memberships.length <= 1 && !q.isLoading) {
     if (!active) return null;
     return (
       <span
-        className={`inline-flex max-w-[140px] items-center gap-1 truncate font-mono text-[10px] text-[var(--color-muted-foreground)] ${className}`}
-        title={active}
+        className={`inline-flex max-w-[180px] items-center gap-1 truncate text-[11px] text-slate-600 ${className}`}
+        title={activeLabel}
+        data-testid="organisation-identity"
       >
-        <Building2 className="h-3 w-3 shrink-0" aria-hidden />
-        {active.slice(0, 8)}
+        {activeLabel}
       </span>
     );
   }
@@ -83,8 +87,8 @@ export function TenantSwitcher({ className = "" }: { readonly className?: string
         onClick={() => setOpen((v) => !v)}
       >
         <Building2 className="h-3.5 w-3.5 shrink-0 text-[var(--color-muted-foreground)]" />
-        <span className="truncate font-mono" title={active ?? undefined}>
-          {active ? active.slice(0, 10) : "Tenant"}
+        <span className="truncate" title={activeLabel}>
+          {activeLabel}
         </span>
         <ChevronDown className="h-3 w-3 shrink-0 text-[var(--color-muted-foreground)]" />
       </button>
@@ -108,7 +112,9 @@ export function TenantSwitcher({ className = "" }: { readonly className?: string
                 className="flex w-full items-center gap-2 px-3 py-2 text-left text-[12px] hover:bg-[var(--color-muted)] disabled:opacity-60"
                 onClick={() => mut.mutate(m.tenantId)}
               >
-                <span className="min-w-0 flex-1 truncate font-mono">{m.tenantId}</span>
+                <span className="min-w-0 flex-1 truncate">
+                  {m.name?.trim() || "Organisation"}
+                </span>
                 {selected ? (
                   <Check className="h-3.5 w-3.5 text-[var(--color-primary)]" />
                 ) : null}

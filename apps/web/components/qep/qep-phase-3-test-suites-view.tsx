@@ -266,10 +266,12 @@ export function QepPhase3TestSuitesView({ pathname }: { readonly pathname: strin
             onChange={(event) => setName(event.target.value)}
             placeholder="Suite name"
             className="h-9 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-xs"
+            data-testid="qep-suite-name"
           />
           <button
             type="submit"
             className="inline-flex h-9 items-center rounded-md bg-[var(--color-primary)] px-3 text-xs font-medium text-[var(--color-primary-foreground)]"
+            data-testid="qep-suite-add"
           >
             + Add Suite
           </button>

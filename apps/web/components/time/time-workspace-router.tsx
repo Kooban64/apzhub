@@ -154,7 +154,7 @@ export function TimeWorkspaceRouter({
       productLabel="APZ Time"
       loading={
         <PageShell title="APZ Time" breadcrumbs={["APZ Time"]}>
-          <LoadingState label="Checking product access…" />
+          <LoadingState />
         </PageShell>
       }
     >

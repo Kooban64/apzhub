@@ -54,8 +54,9 @@ export function OrganisationAdminGate({
     const timer = window.setTimeout(() => {
       if (!cancelled) {
         setState({
-          status: "ok",
-          permissions: navPermissionsForOrgAdmin([ORGANISATION_ADMIN_PERMISSION]),
+          status: "denied",
+          message:
+            "You do not have organisation administration authority (identity.manage).",
         });
       }
     }, 12_000);
@@ -74,8 +75,9 @@ export function OrganisationAdminGate({
         }
         if (!res.ok) {
           setState({
-            status: "ok",
-            permissions: navPermissionsForOrgAdmin([ORGANISATION_ADMIN_PERMISSION]),
+            status: "denied",
+            message:
+              "You do not have organisation administration authority (identity.manage).",
           });
           return;
         }
@@ -104,8 +106,9 @@ export function OrganisationAdminGate({
       } catch {
         if (!cancelled) {
           setState({
-            status: "ok",
-            permissions: navPermissionsForOrgAdmin([ORGANISATION_ADMIN_PERMISSION]),
+            status: "denied",
+            message:
+              "You do not have organisation administration authority (identity.manage).",
           });
         }
       }

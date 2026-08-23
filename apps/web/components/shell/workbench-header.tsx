@@ -1,8 +1,7 @@
 "use client";
 
 import { ThemeToggle } from "@apzhub/ui";
-import { CircleHelp, Search } from "lucide-react";
-import Link from "next/link";
+import { Search } from "lucide-react";
 import type { ReactNode } from "react";
 
 /**
@@ -17,8 +16,9 @@ export function WorkbenchHeader({
   accountMenu,
   productLabel,
   contextControl,
-  searchPlaceholder = "Search APZ...",
+  searchPlaceholder = "Search APZHUB...",
   createMenu,
+  timer,
 }: {
   readonly organisation?: ReactNode;
   readonly userName?: string;
@@ -30,49 +30,23 @@ export function WorkbenchHeader({
   readonly contextControl?: ReactNode;
   readonly searchPlaceholder?: string;
   readonly createMenu?: ReactNode;
+  readonly timer?: ReactNode;
 }) {
   return (
     <header
-      className="flex h-11 shrink-0 items-center gap-2 border-b border-[var(--color-border)] bg-[var(--color-surface)] px-3"
+      className="flex h-11 shrink-0 items-center gap-2 border-b border-slate-200 bg-white px-3"
       data-testid="workbench-header"
     >
       <div className="flex min-w-0 items-center gap-2">
-        <span
-          className={`text-sm font-semibold tracking-tight ${productLabel ? "hidden lg:inline" : ""}`}
-        >
-          APZ
-        </span>
+        {organisation}
         {productLabel ? (
-          <>
-            <span className="hidden text-[var(--color-border)] lg:inline" aria-hidden>
-              │
-            </span>
-            <span
-              className="text-xs font-semibold"
-              data-testid="workbench-product-label"
-            >
-              {productLabel}
-            </span>
-          </>
-        ) : null}
-        <span className={productLabel ? "hidden lg:contents" : undefined}>
-          {contextControl}
-        </span>
-        {!contextControl && organisation ? (
-          <>
-            <span className="text-[var(--color-border)]" aria-hidden>
-              │
-            </span>
-            {organisation}
-          </>
+          <span className="sr-only" data-testid="workbench-product-label">
+            {productLabel}
+          </span>
         ) : null}
       </div>
 
-      <div
-        className={`mx-auto min-w-0 max-w-xl flex-1 justify-center px-2 ${
-          productLabel ? "hidden lg:flex" : "flex"
-        }`}
-      >
+      <div className="mx-auto flex min-w-0 max-w-xl flex-1 justify-center px-2">
         <button
           type="button"
           onClick={() => onOpenSearch?.()}
@@ -87,27 +61,14 @@ export function WorkbenchHeader({
       </div>
 
       <div className="ml-auto flex shrink-0 items-center gap-1.5">
-        {createMenu ? (
-          <div className={productLabel ? "hidden lg:block" : undefined}>
-            {createMenu}
-          </div>
-        ) : null}
+        {timer}
+        {createMenu}
+        {contextControl}
         {notifications}
-        <Link
-          href="/workspace/personalisation"
-          className={`h-8 w-8 items-center justify-center rounded text-[var(--color-muted-foreground)] hover:bg-[var(--color-muted)] hover:text-[var(--color-foreground)] ${
-            productLabel ? "hidden lg:flex" : "flex"
-          }`}
-          aria-label="Help"
-          title="Help"
-          data-testid="workbench-help"
-        >
-          <CircleHelp className="h-4 w-4" aria-hidden />
-        </Link>
-        <span className={productLabel ? "hidden lg:inline-flex" : undefined}>
+        <span className="hidden lg:inline-flex">
           <ThemeToggle />
         </span>
-        <div className={productLabel ? "hidden lg:block" : undefined}>
+        <div className="hidden lg:block">
           {accountMenu ?? (
             <div className="flex items-center gap-1.5 pl-1">
               {userName ? (

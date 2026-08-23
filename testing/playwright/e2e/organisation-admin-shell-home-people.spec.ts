@@ -38,31 +38,17 @@ test.describe("Organisation Admin Shell + Home + People", () => {
     await expect(page.getByTestId("organisation-admin-shell")).toBeVisible({
       timeout: 90_000,
     });
-    await expect(page.getByTestId("organisation-admin-status-bar")).toContainText(
-      "Organisation Administration",
-    );
-    await expect(page.getByTestId("organisation-admin-nav-home")).toHaveAttribute(
-      "data-implemented",
-      "true",
-    );
+    await expect(page.getByTestId("organisation-admin-nav-overview")).toBeVisible();
     await expect(page.getByTestId("organisation-admin-nav-people")).toHaveAttribute(
       "data-implemented",
       "true",
     );
-    await expect(page.getByTestId("organisation-admin-nav-teams")).toHaveAttribute(
-      "data-implemented",
-      "false",
-    );
+    await expect(page.getByTestId("organisation-admin-nav-access")).toBeVisible();
+    await expect(page.getByTestId("organisation-admin-nav-teams")).toHaveCount(0);
 
     await expect(page.getByTestId("organisation-admin-home")).toBeVisible({
       timeout: 60_000,
     });
-    await expect(page.getByTestId("org-admin-attention")).toContainText(
-      "Not configured",
-    );
-    await expect(page.getByTestId("org-admin-activity")).toContainText(
-      "Not configured",
-    );
     await page.screenshot({
       path: "docs/frontend/organisation-admin/evidence/home.png",
       fullPage: true,
@@ -74,10 +60,7 @@ test.describe("Organisation Admin Shell + Home + People", () => {
     await expect(page.getByTestId("organisation-admin-people")).toBeVisible({
       timeout: 60_000,
     });
-    await expect(page.getByTestId("org-admin-add-person")).toHaveAttribute(
-      "data-availability",
-      "not_configured",
-    );
+    await expect(page.getByTestId("org-admin-add-person")).toBeVisible();
     // Wait for durable memberships (or empty) before capturing evidence.
     await expect(
       page
@@ -96,13 +79,9 @@ test.describe("Organisation Admin Shell + Home + People", () => {
     if (personCount > 0) {
       await expect(firstPerson).toBeVisible();
       await firstPerson.click();
-      await expect(page.getByTestId("organisation-admin-person")).toBeVisible({
+      await expect(page.getByTestId("organisation-admin-person-access")).toBeVisible({
         timeout: 60_000,
       });
-      await expect(page.getByTestId("inspector-manage-access")).toHaveAttribute(
-        "data-availability",
-        "not_configured",
-      );
       await page.screenshot({
         path: "docs/frontend/organisation-admin/evidence/person.png",
         fullPage: true,

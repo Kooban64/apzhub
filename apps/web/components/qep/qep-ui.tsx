@@ -4,6 +4,8 @@ import { Button } from "@apzhub/ui";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { ProductPageHeader } from "@/components/shell/product-page-header";
+
 export function QepPageShell({
   title,
   description,
@@ -18,43 +20,13 @@ export function QepPageShell({
   readonly breadcrumbs?: readonly string[];
 }) {
   return (
-    <div className="flex flex-col gap-6 p-1" data-testid="qep-page">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <p className="text-xs font-medium uppercase tracking-wide text-[var(--color-muted-foreground)]">
-            QEP
-          </p>
-          {breadcrumbs && breadcrumbs.length > 0 ? (
-            <nav
-              aria-label="Breadcrumb"
-              className="mt-1 text-xs text-[var(--color-muted-foreground)]"
-            >
-              <ol className="flex flex-wrap gap-1">
-                {breadcrumbs.map((crumb, index) => (
-                  <li
-                    key={`${crumb}-${index}`}
-                    className="inline-flex items-center gap-1"
-                  >
-                    {index > 0 ? <span aria-hidden="true">/</span> : null}
-                    <span>{crumb}</span>
-                  </li>
-                ))}
-              </ol>
-            </nav>
-          ) : null}
-          <h1 className="text-2xl font-semibold text-[var(--color-foreground)]">
-            {title}
-          </h1>
-          {description ? (
-            <p className="mt-1 text-sm text-[var(--color-muted-foreground)]">
-              {description}
-            </p>
-          ) : null}
-        </div>
-        {actions ? (
-          <div className="flex flex-wrap items-center gap-2">{actions}</div>
-        ) : null}
-      </header>
+    <div className="flex flex-col gap-6" data-testid="qep-page">
+      <ProductPageHeader
+        title={title}
+        description={description}
+        actions={actions}
+        breadcrumbs={breadcrumbs}
+      />
       {children}
     </div>
   );
@@ -157,6 +129,7 @@ export function QepTable({
     readonly id: string;
     readonly cells: readonly ReactNode[];
     readonly href?: string;
+    readonly testId?: string;
   }[];
 }) {
   return (
@@ -170,8 +143,12 @@ export function QepTable({
         <caption className="sr-only">{caption}</caption>
         <thead className="bg-[var(--color-muted)]/40 text-left">
           <tr>
-            {columns.map((column) => (
-              <th key={column} scope="col" className="px-3 py-2 font-medium">
+            {columns.map((column, index) => (
+              <th
+                key={`${column}-${index}`}
+                scope="col"
+                className="px-3 py-2 font-medium"
+              >
                 {column}
               </th>
             ))}
@@ -186,6 +163,7 @@ export function QepTable({
                     <Link
                       href={row.href}
                       className="text-[var(--color-primary)] underline-offset-2 hover:underline"
+                      data-testid={row.testId}
                     >
                       {cell}
                     </Link>

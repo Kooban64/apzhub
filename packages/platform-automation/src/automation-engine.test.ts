@@ -119,7 +119,7 @@ const runLive =
   process.env.APZHUB_AUTOMATION_LIVE === "true";
 
 describe.runIf(runLive)("APZQEP-161 Playwright live (opt-in)", () => {
-  it("captures real screenshot and trace bytes with evidence refs", async () => {
+  it("refuses in-process Chromium; live path is the managed runner adapter", async () => {
     const { engine } = createPlatformAutomation({ playwrightDryRun: false });
     const result = await engine.enqueueAndRun({
       tenantId: "t0000001-0000-4000-8000-000000000001",
@@ -137,20 +137,7 @@ describe.runIf(runLive)("APZQEP-161 Playwright live (opt-in)", () => {
       },
     });
 
-    expect(result.state).toBe("completed");
-    expect(result.resultSummary).toMatch(/live OK/i);
-    expect(result.evidenceRefs.length).toBeGreaterThan(0);
-
-    const screenshot = result.artifacts.find((a) => a.kind === "screenshot");
-    expect(screenshot?.contentBase64).toBeTruthy();
-    expect(screenshot?.contentType).toBe("image/png");
-    expect(screenshot?.bytes ?? 0).toBeGreaterThan(100);
-
-    const png = Buffer.from(screenshot!.contentBase64!, "base64");
-    expect(png.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
-
-    const trace = result.artifacts.find((a) => a.kind === "trace");
-    expect(trace?.contentBase64).toBeTruthy();
-    expect(trace?.bytes ?? 0).toBeGreaterThan(100);
-  }, 60_000);
+    expect(result.resultSummary).toMatch(/not a production path/i);
+    expect(result.artifacts.some((a) => a.name === "error.log")).toBe(true);
+  }, 15_000);
 });

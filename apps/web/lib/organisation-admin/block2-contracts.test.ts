@@ -14,23 +14,21 @@ import {
 import { filterOrganisationAdminNav, ORGANISATION_ADMIN_NAV } from "./nav";
 
 describe("organisation-admin block 2 contracts", () => {
-  it("marks Teams, Roles, Products, Provisioning implemented", () => {
+  it("marks the customer administration family implemented", () => {
     const implemented = ORGANISATION_ADMIN_NAV.filter((i) => i.implemented).map(
       (i) => i.id,
     );
-    expect(implemented).toEqual(
-      expect.arrayContaining([
-        "home",
-        "people",
-        "teams",
-        "roles",
-        "products",
-        "provisioning",
-      ]),
-    );
+    expect(implemented).toEqual([
+      "home",
+      "people",
+      "access",
+      "organisation",
+      "subscription",
+      "audit",
+    ]);
   });
 
-  it("does not use identity.manage as the only key for Products or Teams", () => {
+  it("does not use identity.manage as the only catalogue key for Products or Teams", () => {
     expect([...ORG_ADMIN_SURFACE_PERMISSIONS.teams]).not.toContain("identity.manage");
     expect([...ORG_ADMIN_SURFACE_PERMISSIONS.products]).not.toContain(
       "identity.manage",
@@ -71,25 +69,27 @@ describe("organisation-admin block 2 contracts", () => {
     }
   });
 
-  it("hides Products when only identity.manage is granted (permission separation)", () => {
+  it("shows the customer family when identity.manage is granted", () => {
     const ids = filterOrganisationAdminNav(["identity.manage"]).map((i) => i.id);
     expect(ids).toContain("home");
     expect(ids).toContain("people");
-    expect(ids).toContain("roles");
+    expect(ids).toContain("access");
+    expect(ids).toContain("subscription");
     expect(ids).not.toContain("teams");
-    expect(ids).not.toContain("products");
     expect(ids).not.toContain("provisioning");
   });
 
-  it("shows Products with entitlement.read and Teams with team.*", () => {
+  it("does not expose provisioning machinery in customer navigation", () => {
     const ids = filterOrganisationAdminNav([
       "identity.manage",
       "team.*",
       "entitlement.read",
       "admin.operate",
     ]).map((i) => i.id);
-    expect(ids).toContain("teams");
-    expect(ids).toContain("products");
-    expect(ids).toContain("provisioning");
+    expect(ids).toContain("people");
+    expect(ids).toContain("subscription");
+    expect(ids).not.toContain("teams");
+    expect(ids).not.toContain("products");
+    expect(ids).not.toContain("provisioning");
   });
 });

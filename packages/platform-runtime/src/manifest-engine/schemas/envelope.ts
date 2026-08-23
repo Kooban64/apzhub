@@ -20,8 +20,11 @@ export const metadataSchema = z
     implementationVersion: z.string().optional(),
     domainPackage: z.string().optional(),
     domainVersion: z.string().optional(),
+    product: z.string().optional(),
+    programme: z.string().optional(),
+    slug: z.string().optional(),
   })
-  .strict();
+  .passthrough();
 
 export const dependenciesSchema = z
   .object({
@@ -40,7 +43,12 @@ export const healthSchema = z
   .strict();
 
 export const documentationSchema = z.record(
-  z.union([z.string(), z.boolean(), z.number()]),
+  z.union([
+    z.string(),
+    z.boolean(),
+    z.number(),
+    z.array(z.union([z.string(), z.boolean(), z.number()])),
+  ]),
 );
 
 export const testsSchema = z.record(z.union([z.boolean(), z.string()]));

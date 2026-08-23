@@ -11,10 +11,11 @@ import {
 } from "@apzhub/workbench-framework/server";
 import { createWorkbenchPermissionAdapter } from "@apzhub/workbench-framework";
 
+import { filterWorkbenchItemsByProducts } from "@/lib/commercial/product-access";
 import {
-  filterWorkbenchItemsByProducts,
-  resolveEffectiveProductKeys,
-} from "@/lib/commercial/product-access";
+  bridgeProductAccessFileToPostgres,
+  resolveEffectiveProductKeysDurable,
+} from "@/lib/commercial/product-access-durable";
 import type { ProductKey } from "@/lib/commercial/catalogue";
 
 import { ensurePlatformRuntimeReady } from "./runtime-init";
@@ -70,6 +71,9 @@ export async function loadWorkbenchRegistryDto(): Promise<WorkbenchRegistryDto> 
     return filterWorkbenchByProductAccess(rbacFiltered, new Set());
   }
 
-  const effective = resolveEffectiveProductKeys({ organisationId, userId });
+  const effective = await (async () => {
+    await bridgeProductAccessFileToPostgres(organisationId);
+    return resolveEffectiveProductKeysDurable({ organisationId, userId });
+  })();
   return filterWorkbenchByProductAccess(rbacFiltered, new Set(effective));
 }

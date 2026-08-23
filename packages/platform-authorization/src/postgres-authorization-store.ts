@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 
 import {
   getDb,
@@ -40,7 +40,17 @@ import type {
 } from "./server";
 import type { AuthorizationEvaluationResult } from "./authorization-types";
 
+let authorizationSeedInFlight: Promise<void> | null = null;
+
 export async function seedDefaultAuthorizationRows(): Promise<void> {
+  if (authorizationSeedInFlight) return authorizationSeedInFlight;
+  authorizationSeedInFlight = seedDefaultAuthorizationRowsNow().finally(() => {
+    authorizationSeedInFlight = null;
+  });
+  return authorizationSeedInFlight;
+}
+
+async function seedDefaultAuthorizationRowsNow(): Promise<void> {
   const db = getDb();
   const timestamp = new Date();
 
@@ -191,6 +201,13 @@ export async function seedDefaultAuthorizationRows(): Promise<void> {
     "identity.read",
     "platform.nav.administration.view",
   ];
+
+  const alreadySeeded = await db
+    .select({ value: sql<number>`cast(count(*) as int)` })
+    .from(platformAuthorizationPermission);
+  if ((alreadySeeded[0]?.value ?? 0) >= permissions.length) {
+    return;
+  }
 
   for (const permissionKey of permissions) {
     await db
