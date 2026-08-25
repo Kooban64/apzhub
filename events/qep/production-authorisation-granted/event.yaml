@@ -1,0 +1,30 @@
+manifestSchemaVersion: "1.0"
+id: qep-production-authorisation-granted
+name: Production Authorisation Granted
+version: 0.1.0
+kind: event
+
+metadata:
+  category: quality-engineering
+  description: >
+    A human granted an open Production Authorisation for
+    quality_execution_plan_start against one Production Application
+    environment. This is not Baseline acceptance, not release readiness,
+    and not a quality conclusion. AI must never publish this event.
+
+event:
+  category: business
+  publisher: qep-production-protection
+  subscribers:
+    - audit:platform.audit
+  payload:
+    correlationId: string
+    tenantId: string
+    applicationId: string
+    authorisationId: string
+    applicationEnvironmentId: string
+    grantedBy: string
+    expiresAt: string
+
+documentation:
+  eventKey: qep.production_authorisation.granted

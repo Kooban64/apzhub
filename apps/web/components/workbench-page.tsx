@@ -66,6 +66,7 @@ import {
   QepApplicationLoader,
   QepApplicationSelector,
   QepCreateMenu,
+  QepEnvironmentSelector,
 } from "@/components/qep/qep-header-controls";
 import {
   WorkbenchInspectorProvider,
@@ -573,11 +574,13 @@ function WorkbenchPageInner() {
           <ProductWorkspaceChrome
             title={currentProductLabel ?? "Workspace"}
             items={rail.contextSidebarItems}
+            presentation={qepActive ? "qep" : undefined}
             onSelect={handleSidebarSelect}
             tools={
               qepActive ? (
                 <>
                   <QepApplicationSelector />
+                  <QepEnvironmentSelector />
                   <QepCreateMenu permissions={entitlementsQ.data?.permissions} />
                 </>
               ) : null

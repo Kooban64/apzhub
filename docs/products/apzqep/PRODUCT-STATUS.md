@@ -1,18 +1,66 @@
 # APZQEP — Product Status (Authoritative)
 
-| Field              | Value                                                                            |
-| ------------------ | -------------------------------------------------------------------------------- |
-| Document           | **PRODUCT-STATUS**                                                               |
-| Authority          | Owner · Product Board — **STANDING**                                             |
-| Audience           | Engineers, architects, auditors, AI assistants                                   |
-| Rule               | **Read this document before any APZQEP work**                                    |
-| Last updated       | 20260815T081500Z                                                                 |
-| Current baseline   | **Version 1.1 — PRODUCTION READY · CLOSED**                                      |
-| Engineering thread | **COMPLETE** (V1.1); **SPR-200…230 + FULL-001 Option 3 DELIVERED**               |
-| Product posture    | **OPERATIONAL** + full product bar (Option 3) delivered                          |
-| Management posture | **Operational Learning**                                                         |
-| Release pack       | [release-1.1/](./release-1.1/)                                                   |
-| Owner decision     | [release-1.1/OWNER-RELEASE-DECISION.md](./release-1.1/OWNER-RELEASE-DECISION.md) |
+| Field              | Value                                                                                                                    |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| Document           | **PRODUCT-STATUS**                                                                                                       |
+| Authority          | Owner · Product Board — **STANDING**                                                                                     |
+| Audience           | Engineers, architects, auditors, AI assistants                                                                           |
+| Rule               | **Read this document before any APZQEP work**                                                                            |
+| Last updated       | 20260825T120000Z                                                                                                         |
+| Current baseline   | **QE Customer Journey 1.0 — PRODUCTION READY · CLOSED**                                                                  |
+| Prior baseline     | Version 1.1 Enterprise Quality Baseline — PRODUCTION READY · CLOSED                                                      |
+| Engineering thread | **COMPLETE** (QE journey increment + V1.1)                                                                               |
+| Product posture    | **OPERATIONAL**                                                                                                          |
+| Management posture | **Operational Learning**                                                                                                 |
+| Release pack       | [release-qe-journey-1.0/](./release-qe-journey-1.0/)                                                                     |
+| Owner decision     | [release-qe-journey-1.0/OWNER-RELEASE-DECISION.md](./release-qe-journey-1.0/OWNER-RELEASE-DECISION.md) — **G5 APPROVED** |
+| V1.1 release pack  | [release-1.1/](./release-1.1/)                                                                                           |
+
+---
+
+## Final Standing Resolution — QE Customer Journey 1.0 (2026-08-25)
+
+```text
+APZQEP — Constrained Quality Engineering Customer Journey 1.0
+
+OWNER G5 RELEASE DECISION:
+APPROVED
+
+Release status:
+PRODUCTION READY
+
+Status:
+CLOSED
+
+Finite QE journey:
+COMPLETE
+
+Minimum authority chain:
+COMPLETE
+
+Completion Checkpoint:
+ACCEPTED · CLOSED · FROZEN
+
+Final Certification:
+ACCEPTED · CLOSED · FROZEN
+
+Integrity Remediation RB-01 / RB-02:
+ACCEPTED · CLOSED · FROZEN · REMEDIATED · PASS
+
+Final certification blockers:
+NONE
+
+Freeze:
+Production defects · security vulnerabilities · critical operational hotfixes only
+
+Management posture:
+Operational Learning
+
+No further capability implementation authorised by G5
+```
+
+Authoritative release pack: [release-qe-journey-1.0/](./release-qe-journey-1.0/)  
+Programme closure pointer: [APZQEP-G5-PRODUCTION-READY-CLOSURE.md](../../v3/APZQEP-G5-PRODUCTION-READY-CLOSURE.md)
 
 ---
 

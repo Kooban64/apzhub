@@ -1,0 +1,19 @@
+{
+  "name": "@apzhub/qep-production-protection",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "APZQEP Production Authorisation SoR — AB-06-B. Consulted before quality-execution plan start. QXT unchanged.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint src/",
+    "test": "cd ../.. && vitest run --config vitest.config.ts packages/qep-production-protection"
+  },
+  "dependencies": {
+    "@apzhub/config": "workspace:*",
+    "drizzle-orm": "^0.45.2"
+  }
+}

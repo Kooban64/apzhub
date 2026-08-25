@@ -1,0 +1,27 @@
+manifestSchemaVersion: "1.0"
+id: qep-production-authorisation-denied
+name: Production Authorisation Consult Denied
+version: 0.1.0
+kind: event
+
+metadata:
+  category: quality-engineering
+  description: >
+    quality_execution_plan_start consult refused. The grant is unchanged.
+    startPlan was not called. Refusal is blocked, not Passed.
+
+event:
+  category: business
+  publisher: qep-production-protection
+  subscribers:
+    - audit:platform.audit
+  payload:
+    correlationId: string
+    tenantId: string
+    applicationId: string
+    planId: string
+    reason: string
+    productionEnvironmentIds: string[]
+
+documentation:
+  eventKey: qep.production_authorisation.denied

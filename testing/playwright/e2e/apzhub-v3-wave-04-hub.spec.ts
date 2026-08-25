@@ -266,8 +266,14 @@ test.describe("APZHUB V3 Wave 4 — authenticated Hub", () => {
     await expect(page.getByTestId("product-workspace-title")).toHaveText("APZQEP");
     await expect(page.getByTestId("product-workspace-nav")).toHaveAttribute(
       "data-presentation",
-      "grouped",
+      "qep",
     );
+    await expect(
+      page.getByTestId("product-workspace-nav-group-qep-sec-overview"),
+    ).toBeVisible();
+    await expect(
+      page.getByTestId("product-workspace-nav-group-qep-sec-release"),
+    ).toBeVisible();
     await expect(page.getByTestId("workbench-activity-rail")).toBeVisible();
     await expect(page.getByTestId("workbench-rail-quality")).toBeVisible();
     await expect(page.getByTestId("workbench-context-sidebar")).toHaveCount(0);

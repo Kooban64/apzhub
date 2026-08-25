@@ -1,164 +1,124 @@
 # APZQEP Visual 01 — Overview
 
-| Field                | Value                                                                                                            |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Status               | **AWAITING OWNER REVIEW** — first APZQEP product visual precedent                                                |
-| Date                 | 2026-08-23                                                                                                       |
-| Surface              | Authenticated APZQEP Overview (`/workspace/qep` composition — **not implemented from this image**)               |
-| Authority type       | **APZQEP workspace visual precedent** — inherits authenticated shell language                                    |
-| Implementation       | **DO NOT IMPLEMENT**                                                                                             |
-| Visual file          | [visuals/05-apzqep-overview-authority.png](./visuals/05-apzqep-overview-authority.png)                           |
-| Reconciliation       | [APZQEP-PRODUCT-UX-RECONCILIATION.md](./APZQEP-PRODUCT-UX-RECONCILIATION.md) — **ACCEPTED · IA LOCKED**          |
-| Shell language       | [APZHUB-V3-AUTHENTICATED-EXPERIENCE-DESIGN-STANDARD.md](./APZHUB-V3-AUTHENTICATED-EXPERIENCE-DESIGN-STANDARD.md) |
-| Public design system | [APZHUB-V3-VISUAL-01-PUBLIC-LANDING.md](./APZHUB-V3-VISUAL-01-PUBLIC-LANDING.md) — colour/type/spacing only      |
-| Wave 4               | Composition only. This visual does **not** reopen Wave 4 and is **not** Wave 5.                                  |
-| QXT                  | **CLOSED · ACCEPTED · FROZEN** — must not appear in this UI                                                      |
+| Field              | Value                                                                                                                                                         |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Status             | **ACCEPTED · FROZEN** — Owner 2026-08-23 with three amendments                                                                                                |
+| Date               | 2026-08-23                                                                                                                                                    |
+| Product model      | [APZQEP-PRODUCT-MODEL.md](./APZQEP-PRODUCT-MODEL.md) — **LOCKED**                                                                                             |
+| Vision recon       | [APZQEP-QUALITY-ENGINEERING-VISION-RECONCILIATION.md](./APZQEP-QUALITY-ENGINEERING-VISION-RECONCILIATION.md) — **ACCEPTED**                                   |
+| Inventory          | [APZQEP-UX-IMPLEMENTATION-INVENTORY.md](./APZQEP-UX-IMPLEMENTATION-INVENTORY.md)                                                                              |
+| Baseline programme | [APZQEP-APPLICATION-UNDERSTANDING-BASELINE-PROGRAMME.md](./APZQEP-APPLICATION-UNDERSTANDING-BASELINE-PROGRAMME.md) — planned; Overview must not fake Baseline |
+| Surface            | Authenticated APZQEP Overview                                                                                                                                 |
+| Implementation     | **NOT AUTHORISED** — this freeze is visual precedent, not a build order                                                                                       |
+| Visual file        | [visuals/05-apzqep-overview-authority.png](./visuals/05-apzqep-overview-authority.png)                                                                        |
+| Prior drafts       | [PRIOR-test-management](./visuals/05-apzqep-overview-authority-PRIOR-test-management.png) — discarded                                                         |
+| Shell language     | [APZHUB-V3-AUTHENTICATED-EXPERIENCE-DESIGN-STANDARD.md](./APZHUB-V3-AUTHENTICATED-EXPERIENCE-DESIGN-STANDARD.md)                                              |
+| QXT                | **CLOSED · ACCEPTED · FROZEN**                                                                                                                                |
+| Wave 5             | **NOT STARTED**                                                                                                                                               |
 
-This image is the APZQEP equivalent of Landing Visual 01: **one approved Overview establishes the product design language**. Define, Test, Issues, Evidence and Release should later inherit this pattern. They must not be designed as thirty independent screens.
+This image is the **APZQEP workspace visual precedent**. It establishes the design language for Overview · Define · Test · Issues · Evidence · Release. It does **not** authorise implementation. Do not propagate blindly.
 
-It is **layout direction**, not literal data authority, and not permission to implement.
+If the PNG’s left rail appears dark, **written shell standard wins**: quiet light rail; selected item dark navy. **QUALITY = APZQEP only. SECURITY = APZPEN only.**
 
 ---
 
 ```text
-DO NOT IMPLEMENT
+DO NOT IMPLEMENT FROM THIS IMAGE
+DO NOT PROPAGATE BLINDLY
+DO NOT ADD UNDERSTAND / ENGINEER / LEARN TABS
+DO NOT IMPLEMENT APPLICATION BASELINE / DOC INGEST / CODE↔DOCS / SOURCE ACQUISITION / PRODUCTION EXECUTION POLICY IN THIS PROGRAMME
 DO NOT START WAVE 5
-DO NOT REDESIGN QEP WORKING SURFACES FROM THIS IMAGE YET
-DO NOT INVENT COUNTS, SCORES, OR QUALITY PERCENTAGES
 DO NOT EXPOSE QXT
 ```
 
 ---
 
-## 1. What this visual must establish
+## Owner amendments (locked)
 
-The fundamental APZQEP workspace pattern:
+1. **Incomplete baseline does not block work.** APZQEP may be used while the baseline is incomplete. It must distinguish **accepted / known / provisional / missing** honestly. The restriction is on representing the Application’s **overall quality position as authoritative**, not on using the platform. Visual cue: “Work is allowed · overall quality position is not yet authoritative.”
+
+2. **Environment context must be unmistakable.** Development, Staging and Production must never be visually ambiguous. **PRODUCTION must be explicitly identifiable** (distinct label/badge — never “Staging · Production” as one success chip). This is visual/safety precedent only. Do **not** implement the recorded production execution-policy gap in this programme.
+
+3. **Primary action is contextual Continue work**, not universal Continue testing. The destination is the user’s genuine current work. Testing is the action only when that is actually the work.
+
+Everything else in this document is accepted.
+
+---
+
+## 1. What this visual establishes
 
 ```text
 APZHUB owns the frame.
 APZQEP owns the workspace.
 Application is context.
-Six headings are the mental model.
+Environment context is explicit.
+Six headings are the customer mental model.
+Seven lifecycle concepts live underneath — they are not tabs.
 ```
 
-| Region            | Role                                                                           |
-| ----------------- | ------------------------------------------------------------------------------ |
-| APZHUB left rail  | Suite navigation. APZQEP is one QUALITY destination.                           |
-| Global top bar    | Organisation, Search, Notifications, Account. No product filters.              |
-| Workspace heading | Product name **APZQEP** + **Application** selector.                            |
-| Product IA        | **Overview · Define · Test · Issues · Evidence · Release**                     |
-| Overview body     | Attention, Application setup, continue work, release — from real signals only. |
-
-### What has disappeared
-
-- A second QEP sidebar / dark Product rail
-- The current 10-section / 31-destination Master IA as customer navigation
-- Quality Execution Toolchain as a tab or brand
-- A giant engineering dashboard
-- Applications as a permanent nav item competing with the work
-- Internal Test / Verification split in the customer IA — the noun is **Test**
+| Region               | Role                                                                               |
+| -------------------- | ---------------------------------------------------------------------------------- |
+| APZHUB left rail     | QUALITY = APZQEP only. SECURITY = APZPEN only.                                     |
+| Global top bar       | Organisation, Search, Notifications, Account                                       |
+| Workspace heading    | **APZQEP** + Application selector + **explicit Environment** (PRODUCTION distinct) |
+| Product IA           | **Overview · Define · Test · Issues · Evidence · Release**                         |
+| Application Baseline | Understand layer. Facet states honest. Work still allowed.                         |
+| Needs attention      | Work that needs the human now                                                      |
+| Continue work        | Contextual resume — not always testing                                             |
+| Release              | Gates / readiness / certification. Change-quality under Release → Changes.         |
 
 ---
 
-## 2. Locked customer IA (from accepted reconciliation)
+## 2. Locked product model
 
-**Overview · Define · Test · Issues · Evidence · Release**
+See [APZQEP-PRODUCT-MODEL.md](./APZQEP-PRODUCT-MODEL.md).
 
-**Application** is a workspace control, not a seventh tab.
-
-**Changes** (Quality Journey, Early Check, PR Quality, Quality Graph) lives under **Release** — not on this Overview.
-
-**Insights** (Quality Intelligence, Reports, Dashboards, AI) is overflow — not on this Overview.
-
-**Settings** (administration, integrations, audit) is permission-gated configuration — not on this Overview.
+Governing principle stands: quality cannot be engineered against unknown or unaccepted intent; a proportionate, human-accepted Application Baseline is required before the **quality position** is authoritative. That does **not** freeze the rest of APZQEP.
 
 ---
 
-## 3. Colour and type (inherited)
+## 3. Overview composition
 
-Authenticated APZHUB family. Do not give APZQEP a purple identity.
+| Region               | Populate from (when it exists)                                                                                                                                                                                                                   | Must not become                                               |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- |
+| Application Baseline | **No Baseline SoR yet.** Show only real pieces (source links, environments, quality-object presence) with honest **accepted / known / provisional / missing**. Never fake accepted intent. Never imply all five facets must be complete to work. | Wizard, score, completeness %, work lock                      |
+| Environment cue      | Existing Application environments. Selected environment name must be visible. PRODUCTION uses a distinct PRODUCTION mark.                                                                                                                        | Blended “Staging · Production” success chip; execution policy |
+| Needs your attention | Defect / coverage / assigned-execution APIs                                                                                                                                                                                                      | Invented KPI                                                  |
+| Continue work        | Assigned/in-flight work of **any** relevant kind (execution, requirement, issue, evidence, release). Label: **Continue work**.                                                                                                                   | Universal “Continue testing”                                  |
+| Release              | Gates / readiness                                                                                                                                                                                                                                | Traffic-light health; invented Release object                 |
 
-| Token         | Value                                                                        |
-| ------------- | ---------------------------------------------------------------------------- |
-| Primary       | APZ blue `#2563EB`                                                           |
-| Canvas        | off-white `#F8FAFC`                                                          |
-| Surface       | white `#FFFFFF`                                                              |
-| Text          | navy/charcoal `#0F172A`                                                      |
-| Border        | `#E2E8F0`                                                                    |
-| Selected rail | dark navy `#0F172A`                                                          |
-| Success       | `#16A34A`                                                                    |
-| Warning       | `#F59E0B`                                                                    |
-| Type          | Inter; page title ~28–32px; section ~18–20px; body 14–16px; metadata 12–13px |
+If a signal has no API, **omit it**.
 
-One primary button per working region. White space is allowed.
+No Application selected → choose Application. Do not pretend there is a baseline, environment, or release.
 
 ---
 
-## 4. Overview composition (maps to existing APIs)
+## 4. Conceptual items in the PNG
 
-Keep Quality Command Centre as the Overview body. Compose it; do not discard it.
-
-| Region in the visual                            | May be populated from (existing)                       | Must not become                  |
-| ----------------------------------------------- | ------------------------------------------------------ | -------------------------------- |
-| Needs your attention — assigned tests           | Test-execution assigned / My Work                      | A fake work-queue KPI            |
-| Needs your attention — defects ready for retest | Defects `ready_for_retest`                             | An invented defect score         |
-| Needs your attention — uncovered requirements   | Enterprise coverage / uncovered                        | A quality percentage             |
-| Application — repository / environments         | Application detail (repos, environments)               | A health score                   |
-| Continue work — named execution progress        | Open / assigned manual execution                       | A generic activity feed          |
-| Release — gate incomplete / issues              | Quality gates + readiness + issues on that Application | A traffic-light “release health” |
-
-If an API cannot supply a signal, **omit the row**. Do not invent a count to fill the card.
-
-No Application selected → do not pretend there is a release. Show choose/setup Application instead.
+| Visual element                              | Treatment                                                                                |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Facet states Accepted / Known / Provisional | Required vocabulary. Missing is equally valid.                                           |
+| “Work is allowed · not yet authoritative”   | Required meaning when baseline is incomplete.                                            |
+| STAGING selector + PRODUCTION mark          | Environment must stay named. PRODUCTION always explicit.                                 |
+| Continue work →                             | Contextual. This mock’s destination happens to be a manual execution.                    |
+| Attention counts / Release 3.4              | Composition examples from real APIs only.                                                |
+| Intent Accepted                             | Returning-application example. **Do not claim in product until accepted-intent exists.** |
 
 ---
 
-## 5. Conceptual items in the visual (not blindly reproduced)
+## 5. Colour and type
 
-The values in the PNG are **composition examples**. They are not product requirements.
-
-| Visual element                                                           | Treatment                                                                       |
-| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
-| “Good morning, Alex”                                                     | Greeting pattern. Person name is illustration.                                  |
-| Acme Industries / Acme Customer Portal                                   | Illustration. Use the real organisation and selected Application.               |
-| 3 tests assigned / 2 defects ready for retest / 4 requirements uncovered | Example counts. Populate only from real list APIs.                              |
-| Repository / Staging / Production connected                              | Example setup completeness. Derive from Application SoR.                        |
-| Checkout flow regression · 14 / 26 completed                             | Example in-progress execution. Only if a real execution exists.                 |
-| Continue testing →                                                       | Pattern: resume the current manual/assigned execution.                          |
-| Release 3.4 · quality gate incomplete                                    | Example change/version identifier. Do not invent a release object.              |
-| Review release →                                                         | Pattern: open Release (gates / readiness / certification) for this Application. |
-| View my work                                                             | Pattern: Overview → assigned work (existing My Work).                           |
-| Application setup                                                        | Pattern: existing Application detail (repos, environments, targets, people).    |
-
-Do not add charts, coverage-as-score, traffic lights, or activity that the Command Centre does not already have an authoritative source for.
+Authenticated APZHUB family. APZ blue `#2563EB`. One primary button: **Continue work**. Review baseline is secondary. PRODUCTION is identifiable without using success-green.
 
 ---
 
-## 6. Journeys this Overview must support
+## STOP
 
-The Overview is the start of all three locked journeys — it is not a fourth product.
-
-| Journey                      | What Overview must make obvious                                                                                       |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| **A — New Application**      | Choose or set up Application (repos, environments), then Define.                                                      |
-| **B — Existing Application** | Selected Application + honest gaps (uncovered requirements, missing setup). No automatic code↔documentation analyser. |
-| **C — New Release / Retest** | Continue current execution; defects ready for retest; current release/gate attention. Do not force onboarding again.  |
-
----
-
-## 7. Stop
-
-**DO NOT IMPLEMENT.**
-
-**DO NOT START WAVE 5.**
-
-**DO NOT APPLY THIS LAYOUT TO DEFINE / TEST / ISSUES / EVIDENCE / RELEASE UNTIL THIS OVERVIEW IS ACCEPTED.**
-
-**DO NOT REOPEN THE QUALITY EXECUTION TOOLCHAIN.**
+Visual 01 is frozen. Delivery programme is amended (UX + AB). Next: Owner review — not QEP-UX-01 implementation.
 
 ```text
-APZQEP OVERVIEW VISUAL: AWAITING OWNER REVIEW
-IMPLEMENTATION: NOT STARTED
+APZQEP VISUAL 01: ACCEPTED · FROZEN
+APZQEP DELIVERY PROGRAMME: AMENDED · AWAITING OWNER REVIEW
+PRODUCT IMPLEMENTATION: NOT STARTED
+QEP-UX-01: NOT STARTED
 ```
-
-Next Owner move: accept, amend, or reject this Overview. Acceptance makes it the APZQEP visual precedent.

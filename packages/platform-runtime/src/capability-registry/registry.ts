@@ -22,9 +22,10 @@ import type { CapabilityKind } from "../manifest-engine/capability-kinds";
 function getPlatformVersionConstraint(
   manifest: Capability["manifest"],
 ): string | undefined {
-  return "compatibility" in manifest
-    ? manifest.compatibility?.platformVersion
-    : undefined;
+  if (!("compatibility" in manifest)) return undefined;
+  const compatibility = (manifest as { compatibility?: { platformVersion?: string } })
+    .compatibility;
+  return compatibility?.platformVersion;
 }
 
 function toRegisteredRecord(

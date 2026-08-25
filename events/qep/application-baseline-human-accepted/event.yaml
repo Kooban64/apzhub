@@ -1,0 +1,27 @@
+manifestSchemaVersion: "1.0"
+id: qep-application-baseline-human-accepted
+name: Application Baseline Human Accepted
+version: 0.1.0
+kind: event
+
+metadata:
+  category: quality-engineering
+  description: >
+    Historical all-five recordHumanAcceptance event. AB-07-A retires that
+    authority path; this event must not be published. Named-facet accept must
+    not emit it. AI must never publish this event.
+
+event:
+  category: business
+  publisher: qep-application-baseline
+  subscribers:
+    - audit:platform.audit
+  payload:
+    correlationId: string
+    tenantId: string
+    applicationId: string
+    baselineVersionId: string
+    acceptedBy: string
+
+documentation:
+  eventKey: qep.application_baseline.human_accepted

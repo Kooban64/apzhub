@@ -1,0 +1,23 @@
+manifestSchemaVersion: "1.0"
+id: qep-application-baseline-draft-created
+name: Application Baseline Draft Created
+version: 0.1.0
+kind: event
+
+metadata:
+  category: quality-engineering
+  description: "Application Baseline draft version created."
+
+event:
+  category: business
+  publisher: qep-application-baseline
+  subscribers:
+    - audit:platform.audit
+  payload:
+    correlationId: string
+    tenantId: string
+    applicationId: string
+    baselineVersionId: string
+
+documentation:
+  eventKey: qep.application_baseline.draft_created

@@ -1,0 +1,23 @@
+manifestSchemaVersion: "1.0"
+id: qep-documentation-conflict-recorded
+name: Documentation Conflict Recorded
+version: 0.1.0
+kind: event
+
+metadata:
+  category: quality-engineering
+  description: "Visible documentation conflict recorded. AI must not collapse the items."
+
+event:
+  category: business
+  publisher: qep-application-baseline
+  subscribers:
+    - audit:platform.audit
+  payload:
+    correlationId: string
+    tenantId: string
+    applicationId: string
+    documentationConflictId: string
+
+documentation:
+  eventKey: qep.documentation_conflict.recorded

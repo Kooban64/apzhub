@@ -35,6 +35,7 @@ import {
   parseQepEvidenceSetId,
 } from "@/lib/qep/routes";
 
+import { QepEvidenceView } from "./qep-evidence-view";
 import {
   QepEmptyState,
   QepErrorState,
@@ -632,48 +633,7 @@ function ExplorerView() {
 }
 
 function HomeView() {
-  const list = useEvidenceList({ limit: 1, offset: 0 });
-
-  return (
-    <QepPageShell
-      title="Evidence"
-      description="Evidence Management workbench — capture, validate, and govern quality evidence."
-      breadcrumbs={["QEP", "Evidence"]}
-      actions={
-        <Link
-          className="inline-flex h-9 items-center rounded-md bg-[var(--color-primary)] px-4 text-sm font-medium text-[var(--color-primary-foreground)]"
-          href={QEP_EVIDENCE_ROUTES.explorer}
-        >
-          Open Explorer
-        </Link>
-      }
-    >
-      <div className="grid gap-4 sm:grid-cols-3" data-testid="qep-evidence-dashboard">
-        <QepPanel title="Inventory">
-          <p className="text-2xl font-semibold">
-            {list.data?.total ?? list.data?.items.length ?? "—"}
-          </p>
-          <p className="text-sm text-[var(--color-muted-foreground)]">Evidence items</p>
-        </QepPanel>
-        <QepPanel title="Explorer">
-          <Link
-            className="text-sm text-[var(--color-primary)] underline"
-            href={QEP_EVIDENCE_ROUTES.explorer}
-          >
-            Browse inventory
-          </Link>
-        </QepPanel>
-        <QepPanel title="Collections">
-          <Link
-            className="text-sm text-[var(--color-primary)] underline"
-            href={QEP_EVIDENCE_ROUTES.collections}
-          >
-            Manage collections
-          </Link>
-        </QepPanel>
-      </div>
-    </QepPageShell>
-  );
+  return <QepEvidenceView />;
 }
 
 function CaptureView() {

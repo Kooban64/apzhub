@@ -1,6 +1,6 @@
 import type { SidebarItem } from "@apzhub/ui";
 
-export type WorkspaceNavPresentation = "tabs" | "grouped";
+export type WorkspaceNavPresentation = "tabs" | "grouped" | "qep";
 
 /**
  * Choose contextual Product navigation presentation from IA shape.

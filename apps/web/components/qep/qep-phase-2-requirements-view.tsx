@@ -302,7 +302,10 @@ export function QepPhase2RequirementsView() {
   if (!selectedId) {
     return (
       <div className="p-5 text-sm" data-testid="qep-requirements">
-        Select an application to list requirements.
+        <h1 className="text-xl font-semibold tracking-tight">Requirements</h1>
+        <p className="mt-1 text-sm text-[var(--color-foreground)]">
+          Select an Application to list its defined requirements.
+        </p>
       </div>
     );
   }
@@ -317,8 +320,8 @@ export function QepPhase2RequirementsView() {
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold tracking-tight">Requirements</h1>
-          <p className="mt-1 text-sm text-[var(--color-muted-foreground)]">
-            Define and manage business and system requirements for the application.
+          <p className="mt-1 text-sm text-[var(--color-foreground)]">
+            Expected behaviour and constraints for this Application.
           </p>
         </div>
         <Link

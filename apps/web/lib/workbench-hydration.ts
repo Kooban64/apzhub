@@ -48,7 +48,13 @@ export async function loadWorkbenchRegistryDto(): Promise<WorkbenchRegistryDto> 
   const registry = Runtime.registry();
   const { contributions } = registry.getWorkbenchNavigationContributions();
   const { descriptors } = registry.getWorkbenchViewDescriptors();
-  const dto = mapWorkbenchRegistryDto(contributions, descriptors);
+  const dto = mapWorkbenchRegistryDto(
+    contributions.map((contribution) => ({
+      ...contribution,
+      level: contribution.level === "activity" ? "activity-bar" : contribution.level,
+    })) as Parameters<typeof mapWorkbenchRegistryDto>[0],
+    descriptors,
+  );
 
   const session = await getValidatedSession(await headers());
   const authContext = await createPlatformAuthPermissionContext(session);

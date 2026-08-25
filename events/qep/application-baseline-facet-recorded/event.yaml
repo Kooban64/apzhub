@@ -1,0 +1,24 @@
+manifestSchemaVersion: "1.0"
+id: qep-application-baseline-facet-recorded
+name: Application Baseline Facet Recorded
+version: 0.1.0
+kind: event
+
+metadata:
+  category: quality-engineering
+  description: "Application Baseline facet authority or condition recorded. Does not mean acceptance."
+
+event:
+  category: business
+  publisher: qep-application-baseline
+  subscribers:
+    - audit:platform.audit
+  payload:
+    correlationId: string
+    tenantId: string
+    applicationId: string
+    baselineVersionId: string
+    facet: string
+
+documentation:
+  eventKey: qep.application_baseline.facet_recorded

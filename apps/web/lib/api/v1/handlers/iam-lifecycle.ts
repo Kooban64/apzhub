@@ -19,7 +19,10 @@ import {
   suspendOrganisationMember,
 } from "@/lib/iam/identity-lifecycle";
 import type { ProductKey } from "@/lib/commercial/catalogue";
-import { listUserProductGrants } from "@/lib/commercial/product-access";
+import {
+  listUserProductGrants,
+  listOrgProductSubscriptions,
+} from "@/lib/commercial/product-access";
 import {
   listOrgProductSubscriptionsDurable,
   setUserProductGrantsDurable,

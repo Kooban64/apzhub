@@ -372,6 +372,22 @@ export {
   qepApplicationLegacyRef,
 } from "./qep-applications-schema";
 export {
+  qepApplicationBaselineSchema,
+  qepApplicationBaselineVersion,
+  qepApplicationBaselineFacet,
+  qepDocumentationItem,
+  qepDocumentationSet,
+  qepDocumentationSetMember,
+  qepDocumentationConflict,
+  qepDocumentationObservation,
+  qepDocumentationExtraction,
+} from "./qep-application-baseline-schema";
+export {
+  qepProductionProtectionSchema,
+  qepProductionProtectionAuthorisation,
+  qepProductionProtectionProvenance,
+} from "./qep-production-protection-schema";
+export {
   qepDefinitionSchema,
   qepUserStory,
   qepAcceptanceCriterion,

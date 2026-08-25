@@ -1,0 +1,78 @@
+manifestSchemaVersion: "1.0"
+id: qep-production-protection
+name: QEP Production Protection Service
+version: 0.1.0
+kind: service
+
+metadata:
+  category: quality-engineering
+  description: >
+    Authoritative Production Authorisation SoR for APZQEP (AB-06-B).
+    Owns the statement “this human authorised this Production-affecting
+    quality-execution plan start against this Application environment now.”
+    Classification is identity input, not this policy table. Grant is human-only.
+    Bounded-use: one successful quality_execution_plan_start consult consumes
+    the authorisation. Denied consult does not consume. Unused grants expire
+    in at most four hours. Persistent Production unlock is prohibited.
+    Consult is enforced in handleStartPlanExecution immediately before
+    orchestrator.startPlan. Does not own Baseline, QXT, APZPEN RoE,
+    Environments acceptance, Release, or quality conclusion.
+    QXT remains unchanged. Direct APZPEN remains on its RoE rail.
+  contractPackage: "@apzhub/qep-production-protection"
+  contractVersion: "0.1.0"
+  implementationPackage: "@apzhub/qep-production-protection"
+  implementationVersion: "0.1.0"
+  owner: APZHUB
+  tags:
+    - qep
+    - production-protection
+    - production-authorisation
+
+dependencies:
+  platform:
+    - identity
+    - permissions
+    - audit
+  services:
+    - qep-application
+  integrations: []
+
+integrations: []
+
+service:
+  category: quality-engineering
+  status: active
+  ownsBusinessLogic: true
+  publishesEvents: true
+
+events:
+  publishes:
+    - qep-production-authorisation-granted
+    - qep-production-authorisation-consumed
+    - qep-production-authorisation-revoked
+    - qep-production-authorisation-denied
+    - qep-production-authorisation-expired
+
+permissions:
+  - id: qep.production.read
+    description: >
+      Read Production Authorisations for an Application. Does not grant,
+      revoke, or authorise Production-affecting plan start.
+  - id: qep.production.authorise
+    description: >
+      Human-only grant and revoke of Production Authorisation for
+      quality_execution_plan_start against one Production Application
+      environment. Must not be granted to AI identities. Superadmin is
+      not a bypass. qep.execution.create is not this permission.
+
+health:
+  enabled: true
+
+tests:
+  unit: true
+  contract: true
+  application: true
+
+documentation:
+  recon: docs/v3/APZQEP-AB-06-B-PRODUCTION-PROTECTION-RECONCILIATION.md
+  implementation: docs/v3/APZQEP-AB-06-B-IMPLEMENTATION-REPORT.md

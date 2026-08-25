@@ -1,0 +1,27 @@
+manifestSchemaVersion: "1.0"
+id: qep-production-authorisation-revoked
+name: Production Authorisation Revoked
+version: 0.1.0
+kind: event
+
+metadata:
+  category: quality-engineering
+  description: >
+    A human revoked an open Production Authorisation before it was
+    consumed. Already consumed records stay consumed. AI must never
+    publish this event.
+
+event:
+  category: business
+  publisher: qep-production-protection
+  subscribers:
+    - audit:platform.audit
+  payload:
+    correlationId: string
+    tenantId: string
+    applicationId: string
+    authorisationId: string
+    revokedBy: string
+
+documentation:
+  eventKey: qep.production_authorisation.revoked

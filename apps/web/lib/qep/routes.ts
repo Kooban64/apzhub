@@ -301,3 +301,20 @@ export const QEP_LEARNING_BASE_PATH = "/workspace/qep/learning";
 export const isQepLearningRoute = (pathname: string): boolean =>
   pathname === QEP_LEARNING_BASE_PATH ||
   pathname.startsWith(`${QEP_LEARNING_BASE_PATH}/`);
+
+export {
+  QEP_DEFINE_LANDING_PATH,
+  QEP_ISSUES_LANDING_PATH,
+  QEP_RELEASE_CHANGES_PATH,
+  QEP_RELEASE_LANDING_PATH,
+  QEP_TEST_EXECUTIONS_PATH,
+  QEP_TEST_EXPLORE_PATH,
+  QEP_TEST_LANDING_PATH,
+  isQepDefineLandingRoute,
+  isQepIssuesLandingRoute,
+  isQepReleaseChangesRoute,
+  isQepReleaseLandingRoute,
+  isQepTestExecutionsLandingRoute,
+  isQepTestExploreRoute,
+  isQepTestLandingRoute,
+} from "@/lib/workbench/compose-qep-sidebars";

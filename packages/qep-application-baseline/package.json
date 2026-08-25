@@ -1,0 +1,21 @@
+{
+  "name": "@apzhub/qep-application-baseline",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "APZQEP Application Baseline authority — contracts, persistence, and runtime service. HTTP is AB-FND-04 in apps/web.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint src/",
+    "test": "cd ../.. && vitest run --config vitest.config.ts packages/qep-application-baseline"
+  },
+  "dependencies": {
+    "@apzhub/config": "workspace:*",
+    "@apzhub/document-contracts": "workspace:*",
+    "drizzle-orm": "^0.45.2",
+    "yaml": "^2.8.0"
+  }
+}

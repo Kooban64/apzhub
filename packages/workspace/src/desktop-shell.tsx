@@ -422,8 +422,6 @@ export function DesktopShell({
       mobileNav={mobileNav}
       desktopMinWidth={desktopMinWidth}
       hideActivityRail={hideActivityRail}
-      railVariant={railVariant}
-      railSections={railSections}
       hideContextSidebar={hideContextSidebar}
       hideBottomPanel={hideBottomPanel}
       hideInspector={hideInspector}

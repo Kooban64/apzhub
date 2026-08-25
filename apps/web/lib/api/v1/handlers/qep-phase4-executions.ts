@@ -25,6 +25,7 @@ import {
   sessionTenantId,
 } from "./require-qep-permission";
 import { assertQepHttpEnabled } from "./qep";
+import { consultQualityExecutionPlanStart } from "@/lib/qep/production-protection-plan-start";
 
 type RouteContext = { params: Promise<Record<string, string>> };
 
@@ -57,6 +58,32 @@ function mapError(error: unknown): never {
     });
   }
   const message = error instanceof Error ? error.message : String(error);
+  if (message.includes("production_protection.authorisation_required")) {
+    throw new PlatformApiHttpError(403, {
+      code: "FORBIDDEN",
+      message: "Production authorisation is required",
+    });
+  }
+  if (
+    message.includes("production_protection.expired") ||
+    message.includes("production_protection.consumed") ||
+    message.includes("production_protection.revoked")
+  ) {
+    throw new PlatformApiHttpError(403, {
+      code: "FORBIDDEN",
+      message: "Production authorisation is required",
+    });
+  }
+  if (
+    message.includes("production_protection.environment_unproven") ||
+    message.includes("production_protection.not_associated") ||
+    message.includes("production_protection.not_found")
+  ) {
+    throw new PlatformApiHttpError(404, {
+      code: "NOT_FOUND",
+      message: "Not found",
+    });
+  }
   if (message.includes("not_found")) {
     throw new PlatformApiHttpError(404, { code: "NOT_FOUND", message });
   }
@@ -315,6 +342,14 @@ export async function handleStartPlanExecution(
         userId: actorId(context),
       });
       const correlationId = newQualityExecutionCorrelationId();
+      await consultQualityExecutionPlanStart({
+        context,
+        applicationId: scope.applicationId,
+        planId,
+        correlationId,
+        testExecutionId: created[0].id,
+        strategyGroups: scope.strategyGroups,
+      });
       toolchain = await getQualityExecutionOrchestrator().startPlan({
         tenantId,
         applicationId: scope.applicationId,

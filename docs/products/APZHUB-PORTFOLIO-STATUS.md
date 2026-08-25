@@ -2,7 +2,7 @@
 
 | Field                | Value                                                                                                                                                                                                                                                  |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Timestamp            | 20260809T011000Z                                                                                                                                                                                                                                       |
+| Timestamp            | 20260825T120000Z                                                                                                                                                                                                                                       |
 | Authority            | Owner operating face — one-page dashboard                                                                                                                                                                                                              |
 | Complements          | [APZHUB-PRODUCT-PORTFOLIO-READINESS-SUMMARY.md](./APZHUB-PRODUCT-PORTFOLIO-READINESS-SUMMARY.md) · [APZHUB-PORTFOLIO-OPERATING-PRINCIPLE.md](./APZHUB-PORTFOLIO-OPERATING-PRINCIPLE.md) · [APZHUB-DELIVERY-STANDARD.md](./APZHUB-DELIVERY-STANDARD.md) |
 | Portfolio Completion | [PORTFOLIO-COMPLETION-PROGRAMME.md](./PORTFOLIO-COMPLETION-PROGRAMME.md) · [portfolio-completion/PORT-005-PORTFOLIO-FREEZE-NOTICE.md](./portfolio-completion/PORT-005-PORTFOLIO-FREEZE-NOTICE.md) **IN FORCE**                                         |
@@ -26,15 +26,15 @@
 
 ### Scoreboard (FINAL)
 
-| Product       | Status           | Tag                 |
-| ------------- | ---------------- | ------------------- |
-| APZ Projects  | Production Ready | `apz-projects-3.0`  |
-| APZQEP        | Production Ready | `apzqep-v1.1.0`     |
-| APZ Workflow  | Production Ready | `apz-workflow-1.0`  |
-| APZ Support   | Production Ready | `apz-support-1.0`   |
-| APZ Analytics | Production Ready | `apz-analytics-1.0` |
-| APZ Knowledge | Production Ready | `apz-knowledge-1.0` |
-| APZ Time      | Production Ready | `apz-time-1.0`      |
+| Product       | Status           | Tag                                                         |
+| ------------- | ---------------- | ----------------------------------------------------------- |
+| APZ Projects  | Production Ready | `apz-projects-3.0`                                          |
+| APZQEP        | Production Ready | `apzqep-qe-journey-1.0` (current) · `apzqep-v1.1.0` (prior) |
+| APZ Workflow  | Production Ready | `apz-workflow-1.0`                                          |
+| APZ Support   | Production Ready | `apz-support-1.0`                                           |
+| APZ Analytics | Production Ready | `apz-analytics-1.0`                                         |
+| APZ Knowledge | Production Ready | `apz-knowledge-1.0`                                         |
+| APZ Time      | Production Ready | `apz-time-1.0`                                              |
 
 ---
 

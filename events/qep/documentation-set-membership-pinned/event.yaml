@@ -1,0 +1,23 @@
+manifestSchemaVersion: "1.0"
+id: qep-documentation-set-membership-pinned
+name: Documentation Set Membership Pinned
+version: 0.1.0
+kind: event
+
+metadata:
+  category: quality-engineering
+  description: "Documentation Set member pin recorded for a Baseline version."
+
+event:
+  category: business
+  publisher: qep-application-baseline
+  subscribers:
+    - audit:platform.audit
+  payload:
+    correlationId: string
+    tenantId: string
+    documentationSetId: string
+    documentationItemId: string
+
+documentation:
+  eventKey: qep.documentation_set.membership_pinned

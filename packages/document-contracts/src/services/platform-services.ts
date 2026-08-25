@@ -1,6 +1,7 @@
 /**
  * Platform Document service facets (APZDOCS-003).
- * Gateway-facing contracts — metadata only; no binary transfer.
+ * Gateway-facing contracts. Binary capture is `documentStorage.storeContent`
+ * only — never returns bytes and never exposes storage providers.
  * Context is structurally compatible with ServiceRequestContext (no package cycle).
  */
 
@@ -23,6 +24,10 @@ import type {
   DocumentContentVersionRecord,
   DocumentStorageObjectRecord,
 } from "../storage/types";
+import type {
+  StoreDocumentContentInput,
+  StoreDocumentContentResult,
+} from "./content-service";
 import type {
   AssignDocumentCollectionInput,
   AssignDocumentFolderInput,
@@ -143,6 +148,14 @@ export type DocumentVersionService = {
 };
 
 export type DocumentStorageService = {
+  /**
+   * Governed capture into Documents storage. Never returns binary content.
+   * Products must not call storage providers.
+   */
+  storeContent(
+    ctx: DocumentPlatformServiceContext,
+    input: StoreDocumentContentInput,
+  ): Promise<StoreDocumentContentResult>;
   /** Metadata-only storage descriptor — never returns binary content. */
   getStorageMetadata(
     ctx: DocumentPlatformServiceContext,

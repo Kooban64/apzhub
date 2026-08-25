@@ -1,0 +1,25 @@
+manifestSchemaVersion: "1.0"
+id: qep-documentation-extraction-recorded
+name: Documentation Extraction Recorded
+version: 0.1.0
+kind: event
+
+metadata:
+  category: quality-engineering
+  description: "Pin-bound deterministic content-understanding record. Does not assess documentation quality or establish acceptance."
+
+event:
+  category: business
+  publisher: qep-application-baseline
+  subscribers:
+    - audit:platform.audit
+  payload:
+    correlationId: string
+    tenantId: string
+    applicationId: string
+    documentationExtractionId: string
+    documentationItemId: string
+    understandingState: string
+
+documentation:
+  eventKey: qep.documentation_extraction.recorded

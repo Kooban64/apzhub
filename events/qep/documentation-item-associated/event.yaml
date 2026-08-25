@@ -1,0 +1,23 @@
+manifestSchemaVersion: "1.0"
+id: qep-documentation-item-associated
+name: Documentation Item Associated
+version: 0.1.0
+kind: event
+
+metadata:
+  category: quality-engineering
+  description: "QEP Documentation Item created or associated. Association is not acceptance."
+
+event:
+  category: business
+  publisher: qep-application-baseline
+  subscribers:
+    - audit:platform.audit
+  payload:
+    correlationId: string
+    tenantId: string
+    applicationId: string
+    documentationItemId: string
+
+documentation:
+  eventKey: qep.documentation_item.associated

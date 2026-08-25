@@ -1,19 +1,22 @@
 # APZQEP Product UX — reconciliation and design preparation
 
-| Field           | Value                                                                                                                                                     |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Date            | 2026-08-22                                                                                                                                                |
-| Status          | **RECONCILIATION ACCEPTED · IA LOCKED · OVERVIEW VISUAL AWAITING OWNER REVIEW**                                                                           |
-| Authority       | Owner brief 2026-08-22 — _APZQEP PRODUCT UX — RECONCILIATION AND DESIGN PREPARATION_; Owner acceptance 2026-08-22 (locked IA); Overview visual 2026-08-23 |
-| Wave 4          | Authenticated composition only — **APZHUB owns the frame. APZQEP owns the workspace.**                                                                    |
-| Wave 5          | **NOT STARTED** — APZQEP UX is a **separate product design programme**, not Wave 5                                                                        |
-| Implementation  | **DO NOT IMPLEMENT**                                                                                                                                      |
-| Overview visual | [APZQEP-VISUAL-01-OVERVIEW.md](./APZQEP-VISUAL-01-OVERVIEW.md) — **AWAITING OWNER REVIEW**                                                                |
-| QXT             | **CLOSED · ACCEPTED · FROZEN** — not reopened                                                                                                             |
+| Field              | Value                                                                                                                                                                                                               |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Date               | 2026-08-22                                                                                                                                                                                                          |
+| Status             | **RECONCILIATION ACCEPTED · IA LOCKED**. Visual 01 **ACCEPTED · FROZEN**. Delivery programme: [APZQEP-UX-IMPLEMENTATION-INVENTORY.md](./APZQEP-UX-IMPLEMENTATION-INVENTORY.md) **AMENDED · AWAITING OWNER REVIEW**. |
+| Authority          | Owner brief 2026-08-22 — _APZQEP PRODUCT UX — RECONCILIATION AND DESIGN PREPARATION_; Owner acceptance 2026-08-22 (locked IA); Overview visual 2026-08-23                                                           |
+| Wave 4             | Authenticated composition only — **APZHUB owns the frame. APZQEP owns the workspace.**                                                                                                                              |
+| Wave 5             | **NOT STARTED** — APZQEP UX is a **separate product design programme**, not Wave 5                                                                                                                                  |
+| Implementation     | **DO NOT IMPLEMENT**                                                                                                                                                                                                |
+| Overview visual    | [APZQEP-VISUAL-01-OVERVIEW.md](./APZQEP-VISUAL-01-OVERVIEW.md) — **ACCEPTED · FROZEN**                                                                                                                              |
+| UX inventory       | [APZQEP-UX-IMPLEMENTATION-INVENTORY.md](./APZQEP-UX-IMPLEMENTATION-INVENTORY.md) — **AMENDED · AWAITING OWNER REVIEW**. QEP-UX-01–09 preserved. **DO NOT IMPLEMENT**.                                               |
+| Baseline programme | [APZQEP-APPLICATION-UNDERSTANDING-BASELINE-PROGRAMME.md](./APZQEP-APPLICATION-UNDERSTANDING-BASELINE-PROGRAMME.md) — **QEP-AB-01–07 PLANNED · NOT STARTED**.                                                        |
+| Vision recon       | [APZQEP-QUALITY-ENGINEERING-VISION-RECONCILIATION.md](./APZQEP-QUALITY-ENGINEERING-VISION-RECONCILIATION.md) — **ACCEPTED**. Product model: [APZQEP-PRODUCT-MODEL.md](./APZQEP-PRODUCT-MODEL.md).                   |
+| QXT                | **CLOSED · ACCEPTED · FROZEN** — not reopened                                                                                                                                                                       |
 
 This document records **what APZQEP actually contains today**, how that maps to three customer journeys, and the **accepted** human information architecture.
 
-Owner accepted this reconciliation on 2026-08-22. The IA below is **locked**. The Overview visual is the next design precedent. It does **not** redesign working surfaces in code. It does **not** change domain behaviour.
+Owner accepted this reconciliation on 2026-08-22. The IA below is **locked**. Visual 01 is **ACCEPTED · FROZEN**. The delivery programme is the amended UX inventory plus the Application Understanding & Baseline programme. This document does **not** redesign working surfaces in code. It does **not** change domain behaviour.
 
 Product definition pack [APZQEP-DEF-002](../products/apzqep/product-definition/README.md) remains authoritative for _what the product is_. This reconciliation is against the **implemented** workspace (`/workspace/qep`), packages `qep-*`, and the live Master IA in `apps/web/lib/workbench/compose-qep-sidebars.ts`.
 
@@ -38,11 +41,12 @@ DO NOT DELETE EXISTING CAPABILITY
 - **Insights** is secondary/overflow.
 - **Settings** contains QEP-specific administration / integrations / audit where authorised.
 - **QXT remains completely invisible** as customer navigation.
+- **APZHUB rail:** QUALITY = APZQEP only; SECURITY = APZPEN only. Never duplicate. Never swap.
 - Journeys: **New Application / Existing Application / New Release or Retest**.
 - Recorded gaps are accepted. In particular, do **not** pretend QEP currently analyses source code against documentation automatically.
 - Customer noun is **“Test”**. Do not expose the internal Test/Verification split to ordinary users.
 
-Visual precedent: [APZQEP Visual 01 — Overview](./APZQEP-VISUAL-01-OVERVIEW.md). **Not implementation authority.**
+Visual precedent: [APZQEP Visual 01 — Overview](./APZQEP-VISUAL-01-OVERVIEW.md) — **ACCEPTED · FROZEN**. Product model: [APZQEP-PRODUCT-MODEL.md](./APZQEP-PRODUCT-MODEL.md). Delivery programme: [APZQEP-UX-IMPLEMENTATION-INVENTORY.md](./APZQEP-UX-IMPLEMENTATION-INVENTORY.md). **Not implementation authority until Owner authorises a named slice.**
 
 ---
 
@@ -422,35 +426,23 @@ These are **gaps**, not a backlog to invent in this pass.
 
 ---
 
-## 12. Finite proposed APZQEP UX implementation inventory
+## 12. Finite APZQEP UX implementation inventory — superseded
 
-**Not authorised. Wave 5 not started. No code.**
+The stub `QEP-UX-00`…`QEP-UX-07` below is **historical**. Authority is [APZQEP-UX-IMPLEMENTATION-INVENTORY.md](./APZQEP-UX-IMPLEMENTATION-INVENTORY.md).
 
-| #         | Slice                                                                     | Depends on                  | Notes                                                                                                                                      |
-| --------- | ------------------------------------------------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| QEP-UX-00 | Owner accepts IA vocabulary + Application-as-context                      | This document               | **DONE 2026-08-22.** Visual: [APZQEP-VISUAL-01-OVERVIEW.md](./APZQEP-VISUAL-01-OVERVIEW.md) — awaiting Owner review. **Do not implement.** |
-| QEP-UX-01 | Overview composition (Command Centre + Application + real attention only) | QEP-UX-00                   | No new KPIs                                                                                                                                |
-| QEP-UX-02 | In-workspace IA: Overview · Define · Test · Issues · Evidence · Release   | QEP-UX-00                   | Map existing routes; do not delete specialist URLs                                                                                         |
-| QEP-UX-03 | Application setup as contextual destination                               | Existing Application detail | Repos / envs / targets stay SoR                                                                                                            |
-| QEP-UX-04 | Define / Test / Issues / Evidence / Release thin visual adapters          | QEP-UX-02                   | Same APIs                                                                                                                                  |
-| QEP-UX-05 | Changes cluster (Journey, Early Check, PR, Graph) under Release or Test   | QEP-UX-02                   | Keep routes                                                                                                                                |
-| QEP-UX-06 | Insights / AI / Reports overflow                                          | Entitlements                | AI remains non-authoritative                                                                                                               |
-| QEP-UX-07 | Deep work-surface UX (execution, designer, cert)                          | Owner visual layouts        | Separate from shell                                                                                                                        |
-
-The Overview visual exists. Cursor must not restyle current QEP screens until the Owner accepts that visual as the APZQEP precedent.
+QEP-UX-00 is **done** (IA locked 2026-08-22; Visual 01 **ACCEPTED · FROZEN** 2026-08-23). Do not implement from this section.
 
 ---
 
-## STOP FOR OWNER REVIEW
+## STOP
 
 ```text
 APZQEP UX RECONCILIATION: ACCEPTED · IA LOCKED
-OVERVIEW VISUAL: AWAITING OWNER REVIEW
+APZQEP VISUAL 01: ACCEPTED · FROZEN
+APZQEP DELIVERY PROGRAMME: AMENDED · AWAITING OWNER REVIEW
 IMPLEMENTATION: NOT STARTED
 WAVE 5: NOT STARTED
 QUALITY EXECUTION TOOLCHAIN: CLOSED · ACCEPTED · FROZEN
 ```
 
-Next Owner move: accept, amend, or reject [APZQEP Visual 01 — Overview](./APZQEP-VISUAL-01-OVERVIEW.md). Once accepted, that image is the APZQEP visual precedent for Define, Test, Issues, Evidence and Release.
-
-Do not implement until that visual is accepted.
+Next Owner move: inspect the amended delivery programme. Do not implement QEP-UX-01 until that review.

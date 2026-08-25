@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { usePathname } from "next/navigation";
 
 import { CookieNotice } from "@/components/marketing/cookie-notice";
@@ -40,10 +40,12 @@ export function MarketingRouteShell({
   return (
     <div
       className="marketing-surface flex min-h-full flex-col"
-      style={{
-        "--font-display":
-          '"IBM Plex Sans Condensed", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif',
-      }}
+      style={
+        {
+          "--font-display":
+            '"IBM Plex Sans Condensed", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif',
+        } as CSSProperties
+      }
     >
       <MarketingHeader site={site} />
       <main className="flex-1">{children}</main>

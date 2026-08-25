@@ -2715,6 +2715,13 @@ const documentPlatformOps: OperationAuthorizationMapping[] = [
   ),
   testingOp(
     "documentStorage",
+    "storeContent",
+    "document_storage",
+    "create",
+    "document.storage.write",
+  ),
+  testingOp(
+    "documentStorage",
     "getStorageMetadata",
     "document_storage",
     "read",

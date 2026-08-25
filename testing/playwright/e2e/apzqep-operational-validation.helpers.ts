@@ -39,20 +39,42 @@ export async function signInFromLanding(
   });
 }
 
-const NAV: Record<string, string> = {
-  Applications: "qep-applications",
-  Requirements: "qep-requirements",
-  "Test Cases": "qep-test-cases",
-  "Test Suites": "qep-test-suites",
-  "Test Plans": "qep-test-plans",
-  Executions: "qep-test-runs",
-  "Exploratory Sessions": "qep-exploratory-sessions",
-  "UI / UX Plans": "qep-ui-ux-plans",
-  "Quality Risk": "qep-quality-risk",
-  "Quality Gates": "qep-quality-gates",
-  Readiness: "qep-readiness",
-  Certification: "qep-certification",
-  "AI Quality Companion": "qep-ai-companion",
+const NAV: Record<
+  string,
+  {
+    readonly id: string;
+    readonly group: string;
+    readonly via?: string;
+    readonly overflow?: boolean;
+  }
+> = {
+  Applications: { id: "qep-applications", group: "qep-sec-overview" },
+  Requirements: { id: "qep-requirements", group: "qep-sec-define" },
+  "Test Cases": { id: "qep-test-cases", group: "qep-sec-test" },
+  "Test Suites": { id: "qep-test-suites", group: "qep-sec-test" },
+  "Test Plans": { id: "qep-test-plans", group: "qep-sec-test" },
+  Executions: { id: "qep-test-executions", group: "qep-sec-test" },
+  "Exploratory Sessions": {
+    id: "qep-exploratory-sessions",
+    group: "qep-sec-test",
+    via: "qep-test-explore",
+  },
+  "UI / UX Plans": {
+    id: "qep-ui-ux-plans",
+    group: "qep-sec-test",
+    via: "qep-test-explore",
+  },
+  Defects: { id: "qep-defects", group: "qep-sec-issues" },
+  Evidence: { id: "qep-evidence", group: "qep-sec-evidence" },
+  "Quality Risk": { id: "qep-quality-risk", group: "qep-sec-issues" },
+  "Quality Gates": { id: "qep-quality-gates", group: "qep-sec-release" },
+  Readiness: { id: "qep-readiness", group: "qep-sec-release" },
+  Certification: { id: "qep-certification", group: "qep-sec-release" },
+  "AI Quality Companion": {
+    id: "qep-ai-companion",
+    group: "qep-sec-insights",
+    overflow: true,
+  },
 };
 
 export async function openQuality(page: Page): Promise<void> {
@@ -60,15 +82,35 @@ export async function openQuality(page: Page): Promise<void> {
   await expect(page.getByText("Opening your workbench…")).toBeHidden({
     timeout: 90_000,
   });
-  await expect(page.getByTestId("workbench-sidebar-qep-applications")).toBeVisible({
+  await expect(page.getByTestId("product-workspace-chrome")).toBeVisible({
     timeout: 30_000,
   });
+  await expect(
+    page.getByTestId("product-workspace-nav-group-qep-sec-overview"),
+  ).toBeVisible({ timeout: 30_000 });
 }
 
 export async function openQepNav(page: Page, label: string): Promise<void> {
-  const id = NAV[label];
-  expect(id, `unknown QEP nav label ${label}`).toBeTruthy();
-  await page.getByTestId(`workbench-sidebar-${id}`).click();
+  const dest = NAV[label];
+  expect(dest, `unknown QEP nav label ${label}`).toBeTruthy();
+  if (dest.overflow) {
+    await page.getByTestId("product-workspace-nav-more").click();
+    await page.getByTestId(`product-workspace-nav-${dest.id}`).click();
+  } else {
+    const group = page.getByTestId(`product-workspace-nav-group-${dest.group}`);
+    if (await group.isVisible().catch(() => false)) {
+      await group.click();
+    }
+    if (dest.via) {
+      await page.getByTestId(`product-workspace-nav-${dest.via}`).click();
+      await page.getByTestId(`qep-composition-link-${dest.id}`).click();
+    } else {
+      const leaf = page.getByTestId(`product-workspace-nav-${dest.id}`);
+      if (await leaf.isVisible().catch(() => false)) {
+        await leaf.click();
+      }
+    }
+  }
   await expect(page.getByText("Checking product access…")).toBeHidden({
     timeout: 30_000,
   });

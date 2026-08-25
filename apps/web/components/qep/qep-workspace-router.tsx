@@ -9,6 +9,7 @@ import {
   isQepEnterpriseReportingRoute,
   isQepEnterpriseRequirementsRoute,
   isQepEvidenceRoute,
+  isQepEvidenceHomeRoute,
   isQepExecutionPlansRoute,
   isQepExecutionWorkspaceRoute,
   isQepSuitesRoute,
@@ -45,6 +46,13 @@ import {
   isQepMcpRoute,
   isQepRequirementsRoute,
   isQepWorkspaceRoute,
+  isQepReleaseChangesRoute,
+  isQepReleaseLandingRoute,
+  isQepDefineLandingRoute,
+  isQepIssuesLandingRoute,
+  isQepTestExecutionsLandingRoute,
+  isQepTestExploreRoute,
+  isQepTestLandingRoute,
 } from "@/lib/qep/routes";
 import {
   isQepExperiencePlansRoute,
@@ -77,10 +85,13 @@ import { QepAdministrationRouterView } from "./qep-administration-views";
 import { QepAuditRouterView } from "./qep-audit-views";
 import { QepVerificationDesignRouterView } from "./qep-verification-design-views";
 
+import { QepDefineView } from "./qep-define-view";
+import { QepIssuesView } from "./qep-issues-view";
 import { QepDefectsRouterView } from "./qep-defects-views";
 import { QepEnterpriseReportingRouterView } from "./qep-enterprise-reporting-views";
 import { QepEnterpriseRequirementsRouterView } from "./qep-enterprise-requirements-views";
 import { QepEvidenceRouterView } from "./qep-evidence-views";
+import { QepEvidenceView } from "./qep-evidence-view";
 import { QepExecutionPlansRouterView } from "./qep-execution-plans-views";
 import { QepExecutionWorkspaceRouterView } from "./qep-execution-workspace-views";
 import { QepRequirementsRouterView } from "./qep-requirements-views";
@@ -107,6 +118,13 @@ import {
 import { QepTraceabilityRouterView } from "./qep-traceability-views";
 import { QepUnavailableModuleView } from "./qep-unavailable-module-view";
 import { QepVerificationRouterView } from "./qep-verification-views";
+import {
+  QepReleaseChangesView,
+  QepReleaseLandingView,
+  QepTestExecutionsLandingView,
+  QepTestExploreView,
+  QepTestLandingView,
+} from "./qep-composition-landings";
 
 function isPathPrefix(pathname: string, base: string): boolean {
   const n = pathname.replace(/\/+$/, "") || "/";
@@ -144,6 +162,34 @@ export function QepWorkspaceRouter() {
 
   if (isQepMyWorkRoute(pathname)) {
     return <QepMyWorkView />;
+  }
+
+  if (isQepDefineLandingRoute(pathname)) {
+    return <QepDefineView />;
+  }
+
+  if (isQepIssuesLandingRoute(pathname)) {
+    return <QepIssuesView />;
+  }
+
+  if (isQepTestExploreRoute(pathname)) {
+    return <QepTestExploreView />;
+  }
+
+  if (isQepTestExecutionsLandingRoute(pathname)) {
+    return <QepTestExecutionsLandingView />;
+  }
+
+  if (isQepTestLandingRoute(pathname)) {
+    return <QepTestLandingView />;
+  }
+
+  if (isQepReleaseChangesRoute(pathname)) {
+    return <QepReleaseChangesView />;
+  }
+
+  if (isQepReleaseLandingRoute(pathname)) {
+    return <QepReleaseLandingView />;
   }
 
   if (isQepHomeRoute(pathname)) {
@@ -288,6 +334,10 @@ export function QepWorkspaceRouter() {
 
   if (isQepEnterpriseReportingRoute(pathname)) {
     return <QepEnterpriseReportingRouterView pathname={pathname} />;
+  }
+
+  if (isQepEvidenceHomeRoute(pathname)) {
+    return <QepEvidenceView />;
   }
 
   if (isQepEvidenceRoute(pathname)) {

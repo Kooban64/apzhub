@@ -1,0 +1,31 @@
+manifestSchemaVersion: "1.0"
+id: qep-application-quality-context-accepted
+name: Application Quality Context Accepted
+version: 0.1.0
+kind: event
+
+metadata:
+  category: quality-engineering
+  description: >
+    Human recordHumanAcceptanceOfQualityContext succeeded. Quality Context
+    facet only. Does not freeze the Baseline version. Does not copy QE state,
+    refresh pins, or accept bound objects in their SoRs. AI must never publish
+    this event. Distinct from qep.application_baseline.human_accepted (retired)
+    and qep.application_intent.accepted (Intent-B).
+
+event:
+  category: business
+  publisher: qep-application-baseline
+  subscribers:
+    - audit:platform.audit
+  payload:
+    correlationId: string
+    tenantId: string
+    applicationId: string
+    baselineVersionId: string
+    acceptedBy: string
+    acceptedFacetIds: string[]
+    overallPositionEligible: boolean
+
+documentation:
+  eventKey: qep.application_quality_context.accepted

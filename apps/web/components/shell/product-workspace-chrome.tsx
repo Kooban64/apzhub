@@ -3,6 +3,7 @@
 import type { SidebarItem } from "@apzhub/ui";
 import { useMemo, useState, type ReactNode } from "react";
 
+import { QepWorkspaceNav } from "@/components/shell/qep-workspace-nav";
 import {
   resolveWorkspaceNavPresentation,
   type WorkspaceNavPresentation,
@@ -216,7 +217,13 @@ export function ProductWorkspaceChrome({
       className="flex min-h-0 flex-1 flex-col"
       data-testid="product-workspace-chrome"
     >
-      <div className="border-b border-[#E2E8F0] bg-white px-6 py-4 lg:px-8">
+      <div
+        className={
+          mode === "qep"
+            ? "border-b border-[#E2E8F0] bg-white px-6 pt-4 lg:px-8"
+            : "border-b border-[#E2E8F0] bg-white px-6 py-4 lg:px-8"
+        }
+      >
         <div className="flex flex-wrap items-start justify-between gap-3">
           <h2
             className="text-[20px] font-semibold tracking-tight text-slate-950"
@@ -235,7 +242,13 @@ export function ProductWorkspaceChrome({
         </div>
         {hasNav ? (
           <div className="mt-3">
-            {mode === "grouped" ? (
+            {mode === "qep" ? (
+              <QepWorkspaceNav
+                items={items}
+                onSelect={onSelect}
+                testIdPrefix={navTestIdPrefix}
+              />
+            ) : mode === "grouped" ? (
               <GroupedNav
                 entries={entries}
                 onSelect={onSelect}

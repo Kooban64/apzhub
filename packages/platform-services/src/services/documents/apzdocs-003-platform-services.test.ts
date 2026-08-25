@@ -37,6 +37,10 @@ describe("APZDOCS-003 document platform services", () => {
       resolveOperationAuthorization("documentService", "create")?.requiredPermission,
     ).toBe("document.create");
     expect(
+      resolveOperationAuthorization("documentStorage", "storeContent")
+        ?.requiredPermission,
+    ).toBe("document.storage.write");
+    expect(
       resolveOperationAuthorization("documentStorage", "inspectReconciliation")
         ?.requiredPermission,
     ).toBe("document.reconciliation.read");
@@ -108,20 +112,13 @@ describe("APZDOCS-003 document platform services", () => {
     const audits = await bundle.gateway.documentAudit.list(request, created.id);
     expect(audits.length).toBeGreaterThan(0);
 
-    // Binary store stays behind Document Core — gateway exposes metadata only.
-    await documents.foundation.content.storeContent(
-      {
-        tenantId: request.tenantId,
-        userId: request.userId,
-        correlationId: request.correlationId,
-        permissions: request.permissions,
-      },
-      {
-        documentId: created.id,
-        source: { kind: "bytes", bytes: new TextEncoder().encode("payload") },
-        mimeType: "text/plain",
-      },
-    );
+    const stored = await bundle.gateway.documentStorage.storeContent(request, {
+      documentId: created.id,
+      source: { kind: "bytes", bytes: new TextEncoder().encode("payload") },
+      mimeType: "text/plain",
+    });
+    expect(stored.version.checksumHex).toBeTruthy();
+    expect(stored).not.toHaveProperty("bytes");
     const versions = await bundle.gateway.documentVersions.list(request, created.id);
     expect(versions).toHaveLength(1);
     const meta = await bundle.gateway.documentStorage.getStorageMetadata(

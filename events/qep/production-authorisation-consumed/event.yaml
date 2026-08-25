@@ -1,0 +1,29 @@
+manifestSchemaVersion: "1.0"
+id: qep-production-authorisation-consumed
+name: Production Authorisation Consumed
+version: 0.1.0
+kind: event
+
+metadata:
+  category: quality-engineering
+  description: >
+    A successful quality_execution_plan_start consult consumed an open
+    Production Authorisation. Consume is not a quality pass. QXT result
+    remains the run’s result. Do not emit QXT pass from this event.
+
+event:
+  category: business
+  publisher: qep-production-protection
+  subscribers:
+    - audit:platform.audit
+  payload:
+    correlationId: string
+    tenantId: string
+    applicationId: string
+    authorisationId: string
+    applicationEnvironmentId: string
+    planId: string
+    testExecutionId: string
+
+documentation:
+  eventKey: qep.production_authorisation.consumed

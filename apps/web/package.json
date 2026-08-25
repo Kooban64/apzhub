@@ -57,6 +57,8 @@
     "@apzhub/platform-services": "workspace:*",
     "@apzhub/platform-visualization": "workspace:*",
     "@apzhub/qep-applications": "workspace:*",
+    "@apzhub/qep-application-baseline": "workspace:*",
+    "@apzhub/qep-production-protection": "workspace:*",
     "@apzhub/qep-definition": "workspace:*",
     "@apzhub/qep-automation": "workspace:*",
     "@apzhub/qep-contracts": "workspace:*",

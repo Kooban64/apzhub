@@ -114,7 +114,7 @@ describe("composeWorkbenchRail", () => {
     expect(rail.sections.map((s) => s.id)).toEqual(["home", "work"]);
   });
 
-  it("Quality sidebar uses APZQEP Master IA (not flattened catalogue)", () => {
+  it("Quality workspace uses the six-heading customer IA", () => {
     const rail = composeWorkbenchRail({
       activityBarItems: sampleBar,
       sidebarItems: [{ id: "legacy", label: "Legacy dump", active: false }],
@@ -126,17 +126,24 @@ describe("composeWorkbenchRail", () => {
     expect(rail.sidebarTitle).toBe("APZQEP");
     expect(rail.primary.find((i) => i.id === "quality")?.label).toBe("APZQEP");
     const labels = rail.contextSidebarItems.map((i) => i.label);
-    expect(labels).toContain("Home");
     expect(labels).toContain("Overview");
+    expect(labels).toContain("Define");
+    expect(labels).toContain("Test");
+    expect(labels).toContain("Issues");
+    expect(labels).toContain("Evidence");
+    expect(labels).toContain("Release");
     expect(labels).toContain("Applications");
-    expect(labels).toContain("Test Cases");
+    expect(labels).toContain("Cases");
+    expect(labels).not.toContain("Home");
+    expect(labels).not.toContain("Verify");
+    expect(labels).not.toContain("Assure");
     expect(labels).not.toContain("Test Library");
     expect(labels).not.toContain("User Stories");
     expect(labels).not.toContain("Legacy dump");
     expect(rail.contextSidebarItems.some((i) => i.id === "qep-source")).toBe(false);
   });
 
-  it("includes Source in Quality sidebar only when hasSourceAccess", () => {
+  it("includes Source in Quality change-quality composition only when hasSourceAccess", () => {
     const without = composeWorkbenchRail({
       activityBarItems: sampleBar,
       sidebarItems: [],
@@ -154,8 +161,11 @@ describe("composeWorkbenchRail", () => {
       hasSourceAccess: true,
     });
     expect(withAccess.contextSidebarItems.some((i) => i.id === "qep-source")).toBe(
-      true,
+      false,
     );
+    expect(
+      withAccess.contextSidebarItems.some((i) => i.id === "qep-release-changes"),
+    ).toBe(true);
   });
 
   it("does not add Platform Admin from QEP entitlement", () => {

@@ -1,0 +1,26 @@
+manifestSchemaVersion: "1.0"
+id: qep-documentation-assessment-completed
+name: Documentation Assessment Completed
+version: 0.1.0
+kind: event
+
+metadata:
+  category: quality-engineering
+  description: "Deterministic documentation assessment recorded observations and optional conflicts. Does not score documentation or establish acceptance."
+
+event:
+  category: business
+  publisher: qep-application-baseline
+  subscribers:
+    - audit:platform.audit
+  payload:
+    correlationId: string
+    tenantId: string
+    applicationId: string
+    baselineVersionId: string
+    documentationSetId: string
+    observationCount: string
+    conflictCount: string
+
+documentation:
+  eventKey: qep.documentation_assessment.completed

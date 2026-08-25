@@ -239,7 +239,8 @@ function runManifestEngineStep(
 
     const constraint =
       "compatibility" in capability.manifest
-        ? capability.manifest.compatibility?.platformVersion
+        ? (capability.manifest as { compatibility?: { platformVersion?: string } })
+            .compatibility?.platformVersion
         : undefined;
 
     if (!satisfiesPlatformVersion(constraint, context.configuration.platformVersion)) {

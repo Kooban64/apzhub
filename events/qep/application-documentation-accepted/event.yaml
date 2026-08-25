@@ -1,0 +1,31 @@
+manifestSchemaVersion: "1.0"
+id: qep-application-documentation-accepted
+name: Application Documentation Accepted
+version: 0.1.0
+kind: event
+
+metadata:
+  category: quality-engineering
+  description: >
+    Human recordHumanAcceptanceOfDocumentation succeeded. Documentation facet
+    only. Does not freeze the Baseline version. Does not mean Documentation is
+    complete. Does not mean other facets were accepted. AI must never publish
+    this event. Distinct from qep.application_baseline.human_accepted (retired)
+    and qep.application_intent.accepted (Intent-B).
+
+event:
+  category: business
+  publisher: qep-application-baseline
+  subscribers:
+    - audit:platform.audit
+  payload:
+    correlationId: string
+    tenantId: string
+    applicationId: string
+    baselineVersionId: string
+    acceptedBy: string
+    acceptedFacetIds: string[]
+    overallPositionEligible: boolean
+
+documentation:
+  eventKey: qep.application_documentation.accepted

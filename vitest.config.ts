@@ -578,6 +578,14 @@ const packageAliases = {
     __dirname,
     "packages/qep-applications/src/index.ts",
   ),
+  "@apzhub/qep-application-baseline": path.resolve(
+    __dirname,
+    "packages/qep-application-baseline/src/index.ts",
+  ),
+  "@apzhub/qep-production-protection": path.resolve(
+    __dirname,
+    "packages/qep-production-protection/src/index.ts",
+  ),
   "@apzhub/qep-definition/presentation": path.resolve(
     __dirname,
     "packages/qep-definition/src/presentation/index.ts",

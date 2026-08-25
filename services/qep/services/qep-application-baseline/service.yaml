@@ -1,0 +1,106 @@
+manifestSchemaVersion: "1.0"
+id: qep-application-baseline
+name: Application Baseline Authority Service
+version: 0.1.0
+kind: service
+
+metadata:
+  category: quality-engineering
+  description: >
+    Authoritative Application Baseline aggregate for APZQEP. Owns Application
+    quality-understanding authority (AB-01) together with Documentation Item
+    and Documentation Set (AB-02.1). AB-02.2-A–D orchestrate governed
+    documentation acquisition onto this service; bytes remain in Platform
+    Documents. AB-02.3-A persists Documentation Observations (`ado_`).
+    AB-02.3-B persists Documentation Extractions (`ade_`) as pin-bound
+    understanding records. Extraction is not documentation judgement and does
+    not establish acceptance. AB-02.3-C records deterministic documentation
+    assessment as scoped `ado_` observations and, where evidence genuinely
+    establishes disagreement, `adc_` conflicts. Assessment is not a score,
+    reconstruction engine, or acceptance ceremony. AB-03-I-A records
+    Application Intent statements on the Intent facet. Writing Intent is not
+    acceptance. Application description is never silently copied.
+    AB-03-I-B records human acceptance of Intent only. Intent acceptance is
+    not Baseline completeness and does not accept the other four facets.
+    Existing all-five recordHumanAcceptance is retired (AB-07-A) and fail-closed.
+    Named-facet human acceptance of Documentation and Quality Context is the
+    remaining non-Intent accept path. Intent remains exclusively on
+    recordHumanAcceptanceOfIntent. QC-A records Quality Context bind/unbind of
+    existing SoR identities and pins onto the Baseline facet. Binding is not
+    acceptance. AB-04-A records Source Context bind/unbind of already-linked
+    Application repository identities and, where a commit SHA can be established
+    honestly, a revision pin. Binding Source Context is not acceptance, not
+    acquisition, and not source understanding. AB-06-A records Environments
+    bind/unbind of already-recorded Application environment identities, with
+    category and derived safety class preserved at bind. Binding Environments
+    is not acceptance, not Production protection, and not a quality conclusion.
+    Classification is not safety policy. Named-facet acceptance is not
+    completeness. Does not copy QE state, baseUrl, credentials, or runtime
+    status. Does not own Application identity, Requirement Baseline, Evidence,
+    source acquisition (AB-04-B), Production protection (AB-06-B), or AB-07-B
+    review UI.
+  contractPackage: "@apzhub/qep-application-baseline"
+  contractVersion: "0.1.0"
+  implementationPackage: "@apzhub/qep-application-baseline"
+  implementationVersion: "0.1.0"
+  owner: APZHUB
+  tags:
+    - qep
+    - application-baseline
+    - documentation-authority
+
+dependencies:
+  platform:
+    - identity
+    - permissions
+    - audit
+  services:
+    - qep-application
+  integrations: []
+
+integrations: []
+
+service:
+  category: quality-engineering
+  status: active
+  ownsBusinessLogic: true
+  publishesEvents: true
+
+events:
+  publishes:
+    - qep-application-baseline-draft-created
+    - qep-application-baseline-facet-recorded
+    - qep-documentation-item-associated
+    - qep-documentation-set-membership-pinned
+    - qep-documentation-conflict-recorded
+    - qep-documentation-observation-recorded
+    - qep-documentation-extraction-recorded
+    - qep-documentation-assessment-completed
+    - qep-application-baseline-human-accepted
+    - qep-application-intent-accepted
+    - qep-application-documentation-accepted
+    - qep-application-quality-context-accepted
+    - qep-application-baseline-superseded
+
+permissions:
+  - id: qep.baseline.read
+    description: Read Application Baseline versions, Documentation Sets, Items, conflicts, observations, extractions, deterministic documentation assessments, and historical snapshots.
+  - id: qep.baseline.draft
+    description: Create drafts, associate items and references, record known or provisional facet state, condition, conflicts, documentation observations, deterministic content understanding, deterministic documentation assessment, Intent statements, Quality Context bind/unbind, Source Context bind/unbind, and Environments bind/unbind. Writing Intent is not acceptance. Binding Quality Context is not acceptance. Binding Source Context is not acceptance. Binding Environments is not acceptance and is not Production protection.
+  - id: qep.baseline.accept
+    description: Human-only named-facet acceptance of Documentation and Quality Context, and recordHumanAcceptanceOfIntent (Intent facet only). All-five recordHumanAcceptance is retired and fail-closed. Must not be granted to AI identities. Facet acceptance is not Baseline completeness and does not freeze the version except via Intent-B.
+
+health:
+  enabled: true
+
+tests:
+  unit: true
+  contract: true
+  application: true
+
+documentation:
+  foundation: docs/v3/APZQEP-MINIMUM-APPLICATION-BASELINE-FOUNDATION.md
+  ab01: docs/v3/APZQEP-QEP-AB-01-APPLICATION-BASELINE-AUTHORITY.md
+  ab02: docs/v3/APZQEP-QEP-AB-02-DOCUMENTATION-AUTHORITY.md
+  ab04a: docs/v3/APZQEP-AB-04-A-IMPLEMENTATION-REPORT.md
+  ab06a: docs/v3/APZQEP-AB-06-A-IMPLEMENTATION-REPORT.md

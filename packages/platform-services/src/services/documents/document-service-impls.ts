@@ -85,6 +85,7 @@ export function createDocumentPlatformServiceImpls(input: {
         content.getVersion(toDocumentCtx(ctx), documentId, versionId),
     },
     documentStorage: {
+      storeContent: (ctx, input) => content.storeContent(toDocumentCtx(ctx), input),
       async getStorageMetadata(ctx, documentId, versionId) {
         const domainCtx = toDocumentCtx(ctx);
         const version = await content.getVersion(domainCtx, documentId, versionId);

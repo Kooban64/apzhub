@@ -1,0 +1,31 @@
+manifestSchemaVersion: "1.0"
+id: qep-application-intent-accepted
+name: Application Intent Accepted
+version: 0.1.0
+kind: event
+
+metadata:
+  category: quality-engineering
+  description: >
+    Human recordHumanAcceptanceOfIntent succeeded. Intent facet only.
+    Does not mean the other four Baseline facets were accepted.
+    Does not mean the Baseline is complete. AI must never publish this event.
+    Distinct from qep.application_baseline.human_accepted (retired all-five).
+    Distinct from named-facet Documentation and Quality Context accept.
+
+event:
+  category: business
+  publisher: qep-application-baseline
+  subscribers:
+    - audit:platform.audit
+  payload:
+    correlationId: string
+    tenantId: string
+    applicationId: string
+    baselineVersionId: string
+    acceptedBy: string
+    acceptedFacetIds: string[]
+    overallPositionEligible: boolean
+
+documentation:
+  eventKey: qep.application_intent.accepted

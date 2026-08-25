@@ -362,6 +362,9 @@ importers:
       '@apzhub/qep-ai':
         specifier: workspace:*
         version: link:../../packages/qep-ai
+      '@apzhub/qep-application-baseline':
+        specifier: workspace:*
+        version: link:../../packages/qep-application-baseline
       '@apzhub/qep-applications':
         specifier: workspace:*
         version: link:../../packages/qep-applications
@@ -395,6 +398,9 @@ importers:
       '@apzhub/qep-experience':
         specifier: workspace:*
         version: link:../../packages/qep-experience
+      '@apzhub/qep-production-protection':
+        specifier: workspace:*
+        version: link:../../packages/qep-production-protection
       '@apzhub/qep-quality-intelligence':
         specifier: workspace:*
         version: link:../../packages/qep-quality-intelligence
@@ -1316,6 +1322,21 @@ importers:
         specifier: '>=0.45.2'
         version: 0.45.2(@types/pg@8.20.0)(kysely@0.29.2)(pg@8.22.0)
 
+  packages/qep-application-baseline:
+    dependencies:
+      '@apzhub/config':
+        specifier: workspace:*
+        version: link:../config
+      '@apzhub/document-contracts':
+        specifier: workspace:*
+        version: link:../document-contracts
+      drizzle-orm:
+        specifier: '>=0.45.2'
+        version: 0.45.2(@types/pg@8.20.0)(kysely@0.29.2)(pg@8.22.0)
+      yaml:
+        specifier: ^2.8.0
+        version: 2.9.0
+
   packages/qep-applications:
     dependencies:
       '@apzhub/config':
@@ -1516,6 +1537,15 @@ importers:
       '@apzhub/qep-evidence':
         specifier: workspace:*
         version: link:../qep-evidence
+
+  packages/qep-production-protection:
+    dependencies:
+      '@apzhub/config':
+        specifier: workspace:*
+        version: link:../config
+      drizzle-orm:
+        specifier: '>=0.45.2'
+        version: 0.45.2(@types/pg@8.20.0)(kysely@0.29.2)(pg@8.22.0)
 
   packages/qep-quality-intelligence:
     dependencies:

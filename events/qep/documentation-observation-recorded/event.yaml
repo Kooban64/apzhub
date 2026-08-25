@@ -1,0 +1,23 @@
+manifestSchemaVersion: "1.0"
+id: qep-documentation-observation-recorded
+name: Documentation Observation Recorded
+version: 0.1.0
+kind: event
+
+metadata:
+  category: quality-engineering
+  description: "Scoped documentation observation recorded. Does not establish acceptance."
+
+event:
+  category: business
+  publisher: qep-application-baseline
+  subscribers:
+    - audit:platform.audit
+  payload:
+    correlationId: string
+    tenantId: string
+    applicationId: string
+    documentationObservationId: string
+
+documentation:
+  eventKey: qep.documentation_observation.recorded

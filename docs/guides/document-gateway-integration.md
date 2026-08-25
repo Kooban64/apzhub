@@ -66,10 +66,17 @@ await gateway.documentFolders.assign(ctx, {
 });
 
 const versions = await gateway.documentVersions.list(ctx, doc.id);
+const stored = await gateway.documentStorage.storeContent(ctx, {
+  documentId: doc.id,
+  source: { kind: "bytes", bytes },
+  mimeType: "text/plain",
+  displayFilename: "spec.txt",
+});
+// stored.version is metadata + integrity — never bytes
 const meta = await gateway.documentStorage.getStorageMetadata(
   ctx,
   doc.id,
-  versions[0].id,
+  stored.version.id,
 );
 // meta has version + storageObject descriptors — never bytes
 ```

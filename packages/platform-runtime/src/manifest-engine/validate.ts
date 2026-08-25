@@ -53,7 +53,9 @@ function validateVersionFields(
   }
 
   const compatibility =
-    "compatibility" in manifest ? manifest.compatibility : undefined;
+    "compatibility" in manifest
+      ? (manifest as { compatibility?: { platformVersion?: string } }).compatibility
+      : undefined;
   if (
     compatibility?.platformVersion &&
     !isValidPlatformVersionConstraint(compatibility.platformVersion)

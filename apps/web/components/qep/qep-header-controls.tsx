@@ -7,7 +7,15 @@ import Link from "next/link";
 import { QEP_DEFECT_ROUTES } from "@apzhub/qep-defects/presentation";
 import { QEP_REQUIREMENTS_ROUTES } from "@apzhub/qep-requirements/presentation";
 import { QEP_TEST_SPECIFICATION_ROUTES } from "@apzhub/qep-test-specifications/presentation";
+import { listApplicationEnvironments } from "@/lib/qep/qep-applications-api";
 import { useQepApplicationContext } from "@/lib/qep/qep-application-context";
+import {
+  environmentOptionLabel,
+  isProductionEnvironmentCategory,
+  readStoredEnvironmentId,
+  resolveSelectedEnvironmentId,
+  writeStoredEnvironmentId,
+} from "@/lib/qep/qep-environment-chrome";
 import { hasQepPermission } from "@/lib/qep/qep-permission";
 
 type PortfolioResponse = {
@@ -96,6 +104,100 @@ export function QepApplicationSelector() {
         ))}
       </select>
     </label>
+  );
+}
+
+export function QepEnvironmentSelector() {
+  const ctx = useQepApplicationContext();
+  const [selectedId, setSelectedId] = useState<string | null>(readStoredEnvironmentId);
+
+  const query = useQuery({
+    queryKey: ["qep-application-environments", "chrome", ctx.selectedId],
+    queryFn: () => listApplicationEnvironments(ctx.selectedId ?? ""),
+    enabled: Boolean(ctx.selectedId),
+    staleTime: 30_000,
+  });
+
+  const environments = query.data?.items ?? [];
+
+  useEffect(() => {
+    if (!ctx.selectedId) {
+      setSelectedId(null);
+      writeStoredEnvironmentId(null);
+      return;
+    }
+    const ids = query.data?.items.map((env) => env.id) ?? [];
+    setSelectedId((current) => {
+      const next = resolveSelectedEnvironmentId({
+        environmentIds: ids,
+        currentId: current,
+        storedId: readStoredEnvironmentId(),
+      });
+      writeStoredEnvironmentId(next);
+      return next;
+    });
+  }, [ctx.selectedId, query.data?.items]);
+
+  if (!ctx.selectedId) {
+    return (
+      <p
+        className="flex min-w-0 items-center gap-1.5 text-xs text-slate-500"
+        data-testid="qep-environment-selector"
+      >
+        <span className="sr-only">Environment</span>
+        Environment: None
+      </p>
+    );
+  }
+
+  if (environments.length === 0) {
+    return (
+      <p
+        className="flex min-w-0 items-center gap-1.5 text-xs text-slate-500"
+        data-testid="qep-environment-selector"
+      >
+        Environment: None
+      </p>
+    );
+  }
+
+  const selected = environments.find((env) => env.id === selectedId);
+  const productionSelected = isProductionEnvironmentCategory(selected?.category);
+
+  return (
+    <div
+      className="flex min-w-0 items-center gap-1.5 text-xs"
+      data-testid="qep-environment-selector"
+      data-environment-category={selected?.category ?? ""}
+    >
+      <label className="flex min-w-0 items-center gap-1.5">
+        <span className="text-slate-500">Environment:</span>
+        <select
+          className="max-w-[12rem] truncate border-0 bg-transparent py-1 text-xs font-medium text-slate-950"
+          aria-label="Application environment"
+          value={selectedId ?? ""}
+          onChange={(event) => {
+            const next = event.target.value || null;
+            setSelectedId(next);
+            writeStoredEnvironmentId(next);
+          }}
+        >
+          {environments.map((env) => (
+            <option key={env.id} value={env.id}>
+              {environmentOptionLabel(env)}
+            </option>
+          ))}
+        </select>
+      </label>
+      {productionSelected ? (
+        <span
+          className="rounded border border-[#9A3412] px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-[#9A3412]"
+          data-testid="qep-environment-production-cue"
+        >
+          PRODUCTION
+        </span>
+      ) : null}
+    </div>
   );
 }
 

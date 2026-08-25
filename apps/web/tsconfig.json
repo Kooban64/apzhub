@@ -113,6 +113,12 @@
         "../../packages/qep-scm/src/presentation/index.ts"
       ],
       "@apzhub/qep-applications": ["../../packages/qep-applications/src/index.ts"],
+      "@apzhub/qep-application-baseline": [
+        "../../packages/qep-application-baseline/src/index.ts"
+      ],
+      "@apzhub/qep-production-protection": [
+        "../../packages/qep-production-protection/src/index.ts"
+      ],
       "@apzhub/qep-applications/presentation": [
         "../../packages/qep-applications/src/presentation/index.ts"
       ],

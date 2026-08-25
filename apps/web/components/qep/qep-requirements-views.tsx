@@ -183,7 +183,8 @@ export function QepRequirementsListView() {
   return (
     <QepPageShell
       title="Requirements"
-      description="Quality Engineering Platform requirements catalogue."
+      description="Expected behaviour and constraints. Define remains the Quality Engineering work surface."
+      breadcrumbs={["APZQEP", "Define", "Requirements"]}
       actions={
         <Link
           href={QEP_REQUIREMENTS_ROUTES.new}
