@@ -10,7 +10,7 @@
 | Integrity remediation | [APZQEP-INTEGRITY-REMEDIATION-PACK-RB-01-RB-02.md](./APZQEP-INTEGRITY-REMEDIATION-PACK-RB-01-RB-02.md) — **ACCEPTED · CLOSED · FROZEN** |
 | Final certification   | [APZQEP-FINAL-CERTIFICATION-PACK.md](./APZQEP-FINAL-CERTIFICATION-PACK.md) — **ACCEPTED · CLOSED · FROZEN**                             |
 | Completion checkpoint | [APZQEP-PRODUCT-RELEASE-COMPLETION-CHECKPOINT.md](./APZQEP-PRODUCT-RELEASE-COMPLETION-CHECKPOINT.md) — **ACCEPTED · CLOSED · FROZEN**   |
-| Tag                   | `apzqep-qe-journey-1.0` @ `42307fd81366295aea25db066fd00adced93c7f9`                                                                    |
+| Tag                   | `apzqep-qe-journey-1.0` (annotated; tip = freeze branch HEAD)                                                                           |
 | Freeze branch         | `release/apzqep-qe-journey-1.0`                                                                                                         |
 | Product posture       | **OPERATIONAL LEARNING**                                                                                                                |
 
